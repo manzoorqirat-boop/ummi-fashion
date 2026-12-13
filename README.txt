@@ -32,3 +32,7 @@ STILL TO CONFIRM WITH THE CLIENT
   - Spelling: the site now says "Ummi". The sign in product photo 4 and the Instagram
     handle (umi_fashion_style) still say "umi".
   - Wording of the product description
+
+AUTO-DEPLOY
+  This folder is the GitHub repo manzoorqirat-boop/ummi-fashion. Cloudflare Pages
+  publishes the site automatically every time a change is pushed to the main branch.
