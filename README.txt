@@ -4,7 +4,10 @@ Upload this whole folder to Cloudflare Pages. index.html must stay at the top.
 
 FILES
   index.html      the website
-  products.js     the product list (edit this to add or change products)
+  products.js     backup product list (the owner area is used for day-to-day changes)
+  admin/          the owner area
+  functions/      the back end (login, products API, uploads)
+  schema.sql      the database tables
   img/            product photos, share image, icons
   video/          product videos
   fonts/          fonts used by the site
@@ -14,14 +17,16 @@ PUT IT ONLINE / UPDATE IT
   Cloudflare dashboard > Workers & Pages > ummi-fashion > Deployments >
   Create new deployment > upload this folder (or the zip) > Deploy.
 
-ADD A PRODUCT
-  1. Put the photos in the img folder and any video (mp4) in the video folder.
-  2. Open products.js, copy the Red Beauty block, paste it after the last block
-     (keep the comma between blocks) and change the name, price, photo and video file names.
-  3. Upload the folder again. The new product gets its own page with photo gallery,
-     video, colour and type choice, and a WhatsApp order button.
-  Tips: photos 3:4 portrait (about 720x960) look best. Keep videos under 20 MB, mp4 (H.264).
-  Prices: price 0 shows "Ask price". Add mrp (cut price) to show a "% off" badge.
+OWNER AREA (add, edit, remove products, photos and videos)
+  Go to  https://ummi.qmsofts.com/admin/  and sign in as "owner".
+  - Add product: name, category, price, cut price, colours, choices (e.g. Stitched /
+    Unstitched), details table, description, photos and videos. Changes are live at once.
+  - Edit or Delete any product. Use the arrows to change the order on the shop.
+  - Photos are shrunk automatically. Videos: mp4 or WebM, up to 40 MB each.
+  - Use the Password button to change the password (at least 10 characters).
+  After 6 wrong passwords the login locks for 15 minutes.
+  Products live in a Cloudflare D1 database (ummi-db); uploaded files in R2 (ummi-media).
+  products.js is only a backup list that the shop uses if the database cannot be reached.
 
 NOTE ABOUT THE VIDEO
   video/red-beauty-reel.mp4 was made from the five product photos as a placeholder.

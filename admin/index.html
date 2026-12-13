@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3a0a30">
+<title>Owner | Ummi Fashion Style</title>
+<link rel="icon" type="image/svg+xml" href="/mark.svg">
+<style>
+@font-face{font-family:'Jost';src:url(/fonts/jost-latin.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{--plum:#3a0a30;--plum2:#570d48;--purple:#9f2089;--pink:#f43397;--bg:#f6f4f8;--ink:#2f2a38;--muted:#7a7488;--line:#e6e1ec;--green:#038d63;--red:#b3261e;--blush:#fbeaf4;--gold:#d3a748;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Jost',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.2}
+button{font:inherit;cursor:pointer;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 20px;font-weight:600;background:var(--pink);color:#fff;text-decoration:none;line-height:1.2}
+.btn:hover{filter:brightness(.94)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.out{background:#fff;color:var(--purple);box-shadow:inset 0 0 0 1.5px var(--purple)}
+.btn.dk{background:var(--plum2)}
+.btn.red{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.btn.sm{padding:7px 13px;font-size:.88rem;border-radius:8px}
+.in{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff;width:100%;min-width:0}
+.in:focus{outline:2px solid var(--purple);outline-offset:0;border-color:var(--purple)}
+textarea.in{resize:vertical;min-height:110px}
+label.l{display:grid;gap:5px;font-size:.84rem;font-weight:600;color:var(--muted)}
+.hint{font-weight:400;font-size:.8rem;color:var(--muted)}
+.top{background:linear-gradient(120deg,var(--plum),var(--plum2));color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top img{height:34px}
+.top b{font-size:1.02rem}
+.top .sp{flex:1}
+.top a,.top button{color:#fff}
+.top .btn.out{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.login{max-width:400px;margin:9vh auto 0;padding:0 14px}
+.login .card{display:grid;gap:14px;padding:24px}
+.login img{width:200px;margin:0 auto;display:block}
+.err{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.ok{background:#e6f6ef;color:#05603f;border-radius:10px;padding:10px 12px;font-size:.92rem}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{font-size:1.35rem;margin-right:auto}
+.plist{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.prow img{width:72px;height:96px;object-fit:cover;border-radius:10px;background:var(--blush);display:block}
+.prow h3{font-size:1.02rem}
+.prow .meta{color:var(--muted);font-size:.86rem;margin:2px 0 8px}
+.prow .acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+.sec{display:grid;gap:12px;margin-bottom:14px}
+.sec>h3{font-size:1rem;color:var(--plum2)}
+.rowx{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.rowx.d{grid-template-columns:1fr 1.6fr auto}
+.rowx input[type=color]{width:44px;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+.x{width:34px;height:34px;border-radius:50%;border:0;background:#f0edf5;color:var(--muted);font-size:1.1rem;line-height:1}
+.x:hover{background:#fdecea;color:var(--red)}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.m{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--blush)}
+.m.cover{border-color:var(--purple)}
+.m img,.m video{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#1a0614}
+.m .tg{position:absolute;left:6px;top:6px;background:var(--purple);color:#fff;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:1px 7px}
+.m .ctl{display:flex;justify-content:space-between;gap:4px;padding:5px;background:#fff}
+.m .ctl button{flex:1;border:0;background:#f0edf5;border-radius:7px;padding:5px 0;font-size:.8rem}
+.m .ctl button.d:hover{background:#fdecea;color:var(--red)}
+.m .vt{width:100%;border:0;border-top:1px solid var(--line);padding:6px 8px;font:inherit;font-size:.8rem}
+.add{display:grid;place-items:center;gap:2px;aspect-ratio:3/4;border:2px dashed #d9bfd2;border-radius:12px;background:var(--blush);color:var(--purple);font-weight:600;font-size:.86rem;text-align:center;cursor:pointer;padding:8px}
+.add b{font-size:1.9rem;font-weight:400;line-height:1}
+.add input{display:none}
+.stick{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center}
+.stick .btn{flex:1;max-width:260px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.scrim{position:fixed;inset:0;background:rgba(30,10,26,.6);z-index:70;display:grid;place-items:center;padding:14px}
+.scrim .card{max-width:420px;width:100%;display:grid;gap:12px}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:80;display:grid;place-items:center;font-weight:600;color:var(--plum2)}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <form class="card" id="loginForm" autocomplete="on">
+    <img src="/logo.svg" alt="Ummi Fashion Style">
+    <h1 style="text-align:center;font-size:1.25rem">Owner login</h1>
+    <div id="loginErr" class="err" hidden></div>
+    <label class="l">Username<input class="in" id="lUser" name="username" autocomplete="username" value="owner" required></label>
+    <label class="l">Password<input class="in" id="lPass" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn" id="lBtn" type="submit">Sign in</button>
+    <a href="/" style="text-align:center;color:var(--purple);font-size:.9rem">Back to the shop</a>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <img src="/mark.svg" alt="" style="height:30px;border-radius:8px"><b>Ummi owner area</b><span class="sp"></span>
+    <a class="btn sm out" href="/" target="_blank" rel="noopener">View shop</a>
+    <button class="btn sm out" id="btnPw">Password</button>
+    <button class="btn sm out" id="btnOut">Sign out</button>
+  </header>
+  <div class="wrap">
+    <section id="listView" hidden>
+      <div class="bar"><h2>Your products</h2><button class="btn" id="btnNew">+ Add product</button></div>
+      <div class="plist" id="plist"></div>
+      <p class="hint" style="margin-top:14px">Changes go live on the shop straight away. The first product is shown first.</p>
+    </section>
+
+    <section id="editView" hidden>
+      <div class="bar"><button class="btn sm out" id="btnBack">&larr; All products</button><h2 id="edTitle">Add product</h2></div>
+      <div id="edErr" class="err" hidden style="margin-bottom:12px"></div>
+      <div class="card sec"><h3>Basics</h3>
+        <label class="l">Product name *<input class="in" id="fName" maxlength="120" placeholder="Red Beauty Pheron"></label>
+        <div class="grid2">
+          <label class="l">Category *<input class="in" id="fCat" maxlength="40" list="catList" placeholder="Winter"><datalist id="catList"></datalist></label>
+          <label class="l">Tag <span class="hint">small label on the photo, e.g. New</span><input class="in" id="fTag" maxlength="20" placeholder="New"></label>
+        </div>
+        <div class="grid3">
+          <label class="l">Price (&#8377;) <span class="hint">0 shows "Ask price"</span><input class="in" id="fPrice" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+          <label class="l">Cut price (&#8377;) <span class="hint">optional, shows % off</span><input class="in" id="fMrp" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+          <label class="l">Short note <span class="hint">e.g. Stitched available</span><input class="in" id="fNote" maxlength="40"></label>
+        </div>
+      </div>
+      <div class="card sec"><h3>Photos *</h3><p class="hint">The first photo is the cover. Portrait photos (3:4) look best. Large photos are made smaller automatically.</p>
+        <div class="media" id="mPhotos"></div></div>
+      <div class="card sec"><h3>Videos</h3><p class="hint">MP4 or WebM, up to 40 MB each. A cover picture is taken from the video automatically.</p>
+        <div class="media" id="mVideos"></div></div>
+      <div class="card sec"><h3>Colours</h3><div id="cols" class="sec" style="margin:0"></div><div><button class="btn sm out" id="addCol">+ Add colour</button></div></div>
+      <div class="card sec"><h3>Choice for the customer <span class="hint">(optional)</span></h3>
+        <div class="grid2"><label class="l">Name of the choice<input class="in" id="fOptL" maxlength="20" placeholder="Type"></label>
+        <label class="l">Options, separated by commas<input class="in" id="fOptV" placeholder="Unstitched, Stitched"></label></div></div>
+      <div class="card sec"><h3>Product details</h3><p class="hint">Shown as a table, e.g. Fabric: Pure wool.</p><div id="dets" class="sec" style="margin:0"></div><div><button class="btn sm out" id="addDet">+ Add row</button></div></div>
+      <div class="card sec"><h3>Description</h3><textarea class="in" id="fDesc" maxlength="4000" placeholder="Tell customers about this suit"></textarea></div>
+      <div class="card sec"><h3>Customer rating <span class="hint">(only if you have real reviews, otherwise leave empty)</span></h3>
+        <div class="grid2"><label class="l">Rating (1 to 5)<input class="in" id="fRate" type="number" min="1" max="5" step="0.1"></label><label class="l">Number of reviews<input class="in" id="fRev" type="number" min="0"></label></div></div>
+      <div class="card sec" id="dangerBox" hidden><h3>Remove this product</h3><div><button class="btn red sm" id="btnDel">Delete product</button></div></div>
+      <div class="stick"><button class="btn out" id="btnCancel">Cancel</button><button class="btn" id="btnSave">Save product</button></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="busy" id="busy" hidden><span id="busyTxt">Working...</span></div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function src(u) { return u.charAt(0) === '/' ? u : '/' + u; }
+  var products = [], draft = null, editingId = null, dirty = false, busyN = 0;
+
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2800); }
+  function busy(on, txt) { busyN += on ? 1 : -1; if (txt) $('#busyTxt').textContent = txt; $('#busy').hidden = busyN <= 0; }
+  function api(method, path, body, ctype) {
+    var o = { method: method, credentials: 'same-origin', headers: { 'x-requested-with': 'ummi-admin' } };
+    if (body !== undefined) { if (ctype) { o.headers['content-type'] = ctype; o.body = body; } else { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(body); } }
+    return fetch('/api' + path, o).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401 && path !== '/login') { showLogin(); throw new Error('Please sign in again.'); }
+        if (!r.ok) throw new Error(d.error || 'Something went wrong (' + r.status + ')');
+        return d;
+      });
+    });
+  }
+
+  /* ---------- views ---------- */
+  function show(v) { ['loginView', 'app'].forEach(function (id) { $('#' + id).hidden = id !== v; }); }
+  function showLogin() { show('loginView'); $('#lPass').value = ''; }
+  function showList() { show('app'); $('#listView').hidden = false; $('#editView').hidden = true; dirty = false; window.scrollTo(0, 0); }
+  function showEdit() { show('app'); $('#listView').hidden = true; $('#editView').hidden = false; window.scrollTo(0, 0); }
+
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault(); $('#loginErr').hidden = true; $('#lBtn').disabled = true;
+    api('POST', '/login', { username: $('#lUser').value, password: $('#lPass').value })
+      .then(function () { return start(); })
+      .catch(function (er) { $('#loginErr').textContent = er.message; $('#loginErr').hidden = false; })
+      .then(function () { $('#lBtn').disabled = false; });
+  });
+  $('#btnOut').onclick = function () { api('POST', '/logout', {}).catch(function () {}).then(function () { showLogin(); }); };
+
+  /* ---------- list ---------- */
+  function loadList() {
+    return api('GET', '/admin/products').then(function (l) { products = l; drawList(); });
+  }
+  function drawList() {
+    $('#plist').innerHTML = products.length ? products.map(function (p, i) {
+      return '<div class="prow"><img alt="" src="' + h(src(p.photos[0])) + '"><div><h3>' + h(p.name) + '</h3><div class="meta">' + h(p.cat) + ' &middot; ' + (p.price > 0 ? '&#8377;' + Number(p.price).toLocaleString('en-IN') : 'Ask price') + ' &middot; ' + p.photos.length + ' photo' + (p.photos.length === 1 ? '' : 's') + (p.videos && p.videos.length ? ' &middot; ' + p.videos.length + ' video' + (p.videos.length === 1 ? '' : 's') : '') + '</div>' +
+        '<div class="acts"><button class="btn sm" data-edit="' + i + '">Edit</button><button class="btn sm out" data-up="' + i + '" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button><button class="btn sm out" data-down="' + i + '" aria-label="Move down"' + (i === products.length - 1 ? ' disabled' : '') + '>&darr;</button><button class="btn sm red" data-del="' + i + '">Delete</button></div></div></div>';
+    }).join('') : '<div class="card empty">No products yet. Tap <b>+ Add product</b> to add your first suit.</div>';
+  }
+  $('#plist').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.edit != null) openEditor(products[+b.dataset.edit]);
+    else if (b.dataset.del != null) confirmDelete(products[+b.dataset.del]);
+    else if (b.dataset.up != null || b.dataset.down != null) {
+      var i = +(b.dataset.up != null ? b.dataset.up : b.dataset.down), j = b.dataset.up != null ? i - 1 : i + 1;
+      var t = products[i]; products[i] = products[j]; products[j] = t; drawList();
+      api('POST', '/admin/reorder', { ids: products.map(function (p) { return p.id; }) }).catch(function (er) { toast(er.message); loadList(); });
+    }
+  });
+  $('#btnNew').onclick = function () { openEditor(null); };
+
+  function confirmDelete(p) {
+    var d = document.createElement('div'); d.className = 'scrim';
+    d.innerHTML = '<div class="card" role="dialog" aria-modal="true"><h3>Delete "' + h(p.name) + '"?</h3><p class="hint" style="font-size:.92rem">This removes the product, its photos and its videos from the shop. It cannot be undone.</p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn out" data-no>Keep it</button><button class="btn" style="background:var(--red)" data-yes>Yes, delete</button></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      if (e.target.matches('[data-no]') || e.target === d) d.remove();
+      if (e.target.matches('[data-yes]')) {
+        d.remove(); busy(true, 'Deleting...');
+        api('DELETE', '/admin/products/' + encodeURIComponent(p.id)).then(function () { toast('Product deleted'); showList(); return loadList(); })
+          .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
+      }
+    });
+  }
+
+  /* ---------- editor ---------- */
+  function blank() { return { name: '', cat: '', tag: '', note: '', price: 0, mrp: 0, desc: '', photos: [], videos: [], colours: [['', '#b3122f']], option: null, details: [], rating: 0, reviews: 0 }; }
+  function openEditor(p) {
+    editingId = p ? p.id : null;
+    draft = p ? JSON.parse(JSON.stringify(p)) : blank();
+    if (!draft.colours || !draft.colours.length) draft.colours = [['', '#b3122f']];
+    $('#edTitle').textContent = p ? 'Edit product' : 'Add product';
+    $('#dangerBox').hidden = !p; $('#edErr').hidden = true;
+    $('#fName').value = draft.name; $('#fCat').value = draft.cat; $('#fTag').value = draft.tag || ''; $('#fNote').value = draft.note || '';
+    $('#fPrice').value = draft.price || ''; $('#fMrp').value = draft.mrp || ''; $('#fDesc').value = draft.desc || '';
+    $('#fRate').value = draft.rating || ''; $('#fRev').value = draft.reviews || '';
+    $('#fOptL').value = draft.option ? draft.option.label : ''; $('#fOptV').value = draft.option ? draft.option.values.join(', ') : '';
+    var cats = []; products.forEach(function (x) { if (cats.indexOf(x.cat) < 0) cats.push(x.cat); });
+    $('#catList').innerHTML = cats.map(function (c) { return '<option value="' + h(c) + '">'; }).join('');
+    drawMedia(); drawCols(); drawDets(); showEdit(); dirty = false;
+  }
+  function field(id, key, num) { $(id).addEventListener('input', function () { draft[key] = num ? Number($(id).value || 0) : $(id).value; dirty = true; }); }
+  field('#fName', 'name'); field('#fCat', 'cat'); field('#fTag', 'tag'); field('#fNote', 'note'); field('#fDesc', 'desc');
+  field('#fPrice', 'price', 1); field('#fMrp', 'mrp', 1); field('#fRate', 'rating', 1); field('#fRev', 'reviews', 1);
+  $('#fOptL').addEventListener('input', function () { dirty = true; }); $('#fOptV').addEventListener('input', function () { dirty = true; });
+
+  function drawCols() {
+    $('#cols').innerHTML = draft.colours.map(function (c, i) {
+      return '<div class="rowx"><input type="color" value="' + h(c[1]) + '" data-ch="' + i + '" aria-label="Colour"><input class="in" data-cn="' + i + '" value="' + h(c[0]) + '" maxlength="30" placeholder="Colour name, e.g. Red"><button class="x" data-cx="' + i + '" aria-label="Remove colour"' + (draft.colours.length < 2 ? ' disabled' : '') + '>&times;</button></div>';
+    }).join('');
+  }
+  $('#cols').addEventListener('input', function (e) { var t = e.target; dirty = true; if (t.dataset.ch != null) draft.colours[+t.dataset.ch][1] = t.value; if (t.dataset.cn != null) draft.colours[+t.dataset.cn][0] = t.value; });
+  $('#cols').addEventListener('click', function (e) { var b = e.target.closest('[data-cx]'); if (b && !b.disabled) { draft.colours.splice(+b.dataset.cx, 1); dirty = true; drawCols(); } });
+  $('#addCol').onclick = function () { if (draft.colours.length < 12) { draft.colours.push(['', '#9f2089']); dirty = true; drawCols(); } };
+
+  function drawDets() {
+    $('#dets').innerHTML = draft.details.map(function (d, i) {
+      return '<div class="rowx d"><input class="in" data-dl="' + i + '" value="' + h(d[0]) + '" maxlength="40" placeholder="Fabric"><input class="in" data-dv="' + i + '" value="' + h(d[1]) + '" maxlength="200" placeholder="Pure wool"><button class="x" data-dx="' + i + '" aria-label="Remove row">&times;</button></div>';
+    }).join('');
+  }
+  $('#dets').addEventListener('input', function (e) { var t = e.target; dirty = true; if (t.dataset.dl != null) draft.details[+t.dataset.dl][0] = t.value; if (t.dataset.dv != null) draft.details[+t.dataset.dv][1] = t.value; });
+  $('#dets').addEventListener('click', function (e) { var b = e.target.closest('[data-dx]'); if (b) { draft.details.splice(+b.dataset.dx, 1); dirty = true; drawDets(); } });
+  $('#addDet').onclick = function () { if (draft.details.length < 20) { draft.details.push(['', '']); dirty = true; drawDets(); } };
+
+  function drawMedia() {
+    var n = draft.photos.length; if (draft.photos.length) $('#edErr').hidden = true;
+    $('#mPhotos').innerHTML = draft.photos.map(function (u, i) {
+      return '<div class="m' + (i === 0 ? ' cover' : '') + '"><img alt="" src="' + h(src(u)) + '">' + (i === 0 ? '<span class="tg">Cover</span>' : '') +
+        '<div class="ctl"><button data-pl="' + i + '" aria-label="Move left"' + (i === 0 ? ' disabled' : '') + '>&larr;</button><button data-pr="' + i + '" aria-label="Move right"' + (i === n - 1 ? ' disabled' : '') + '>&rarr;</button><button class="d" data-px="' + i + '" aria-label="Remove photo">&times;</button></div></div>';
+    }).join('') + '<label class="add"><b>+</b>Add photos<input type="file" id="inPhoto" accept="image/*" multiple></label>';
+    $('#mVideos').innerHTML = draft.videos.map(function (v, i) {
+      return '<div class="m"><video src="' + h(src(v.src)) + '#t=0.5" ' + (v.poster ? 'poster="' + h(src(v.poster)) + '" ' : '') + 'controls playsinline muted preload="metadata"></video>' +
+        '<input class="vt" data-vt="' + i + '" maxlength="60" placeholder="Video title" value="' + h(v.title || '') + '"><div class="ctl"><button class="d" data-vx="' + i + '" aria-label="Remove video">Remove</button></div></div>';
+    }).join('') + '<label class="add"><b>+</b>Add video<input type="file" id="inVideo" accept="video/mp4,video/webm"></label>';
+  }
+  $('#mPhotos').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return; var a = draft.photos, i;
+    if (b.dataset.pl != null) { i = +b.dataset.pl; a.splice(i - 1, 0, a.splice(i, 1)[0]); }
+    else if (b.dataset.pr != null) { i = +b.dataset.pr; a.splice(i + 1, 0, a.splice(i, 1)[0]); }
+    else if (b.dataset.px != null) a.splice(+b.dataset.px, 1); else return;
+    dirty = true; drawMedia();
+  });
+  $('#mVideos').addEventListener('click', function (e) { var b = e.target.closest('[data-vx]'); if (b) { draft.videos.splice(+b.dataset.vx, 1); dirty = true; drawMedia(); } });
+  $('#mVideos').addEventListener('input', function (e) { if (e.target.dataset.vt != null) { draft.videos[+e.target.dataset.vt].title = e.target.value; dirty = true; } });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'inPhoto') addPhotos(Array.prototype.slice.call(e.target.files));
+    if (e.target.id === 'inVideo' && e.target.files[0]) addVideo(e.target.files[0]);
+  });
+
+  function upload(blob, type) { return api('POST', '/admin/upload', blob, type).then(function (d) { return d.url; }); }
+  function loadImg(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); res(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('Could not read the photo "' + file.name + '".')); };
+      im.src = u;
+    });
+  }
+  function toJpeg(source, w, h0, max, q) {
+    var s = Math.min(1, max / Math.max(w, h0)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h0 * s));
+    c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+    return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error('Could not process the photo.')); }, 'image/jpeg', q); });
+  }
+  function prepPhoto(file) {
+    if (typeof createImageBitmap === 'function') {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bm) { return toJpeg(bm, bm.width, bm.height, 1600, 0.86); }, function () { return loadImg(file).then(function (im) { return toJpeg(im, im.naturalWidth, im.naturalHeight, 1600, 0.86); }); });
+    }
+    return loadImg(file).then(function (im) { return toJpeg(im, im.naturalWidth, im.naturalHeight, 1600, 0.86); });
+  }
+  function addPhotos(files) {
+    if (!files.length) return;
+    if (draft.photos.length + files.length > 20) { toast('Maximum 20 photos per product'); return; }
+    var i = 0; busy(true, 'Uploading photo 1 of ' + files.length + '...');
+    (function next() {
+      if (i >= files.length) { return; }
+      $('#busyTxt').textContent = 'Uploading photo ' + (i + 1) + ' of ' + files.length + '...';
+      return prepPhoto(files[i]).then(function (b) { return upload(b, 'image/jpeg'); }).then(function (u) { draft.photos.push(u); dirty = true; i++; return next(); });
+    })().catch(function (er) { toast(er.message); }).then(function () { busy(false); drawMedia(); });
+  }
+  function posterOf(file) {
+    return new Promise(function (res) {
+      var u = URL.createObjectURL(file), v = document.createElement('video'), done = false;
+      function fin(b) { if (done) return; done = true; URL.revokeObjectURL(u); res(b); }
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u;
+      v.onerror = function () { fin(null); };
+      v.onloadeddata = function () { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+      v.onseeked = function () { toJpeg(v, v.videoWidth, v.videoHeight, 720, 0.82).then(fin, function () { fin(null); }); };
+      setTimeout(function () { fin(null); }, 12000);
+    });
+  }
+  function addVideo(file) {
+    var inp = $('#inVideo'); if (inp) inp.value = '';
+    if (draft.videos.length >= 5) { toast('Maximum 5 videos per product'); return; }
+    if (file.size > 40 * 1024 * 1024) { toast('That video is ' + Math.round(file.size / 1048576) + ' MB. Please use one under 40 MB.'); return; }
+    var type = /webm$/i.test(file.type) ? 'video/webm' : 'video/mp4';
+    busy(true, 'Uploading video... this can take a minute');
+    var vsrc;
+    upload(file, type).then(function (u) { vsrc = u; return posterOf(file); })
+      .then(function (pb) { return pb ? upload(pb, 'image/jpeg').catch(function () { return null; }) : null; })
+      .then(function (pu) { var o = { src: vsrc, title: file.name.replace(/\.[^.]+$/, '').slice(0, 60) }; if (pu) o.poster = pu; draft.videos.push(o); dirty = true; })
+      .catch(function (er) { toast(er.message); }).then(function () { busy(false); drawMedia(); });
+  }
+
+  function collect() {
+    var p = JSON.parse(JSON.stringify(draft));
+    p.name = $('#fName').value; p.cat = $('#fCat').value; p.tag = $('#fTag').value; p.note = $('#fNote').value; p.desc = $('#fDesc').value;
+    p.price = Number($('#fPrice').value || 0); p.mrp = Number($('#fMrp').value || 0); p.rating = Number($('#fRate').value || 0); p.reviews = Number($('#fRev').value || 0);
+    var vals = $('#fOptV').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    p.option = vals.length ? { label: $('#fOptL').value.trim() || 'Type', values: vals } : null;
+    p.colours = p.colours.filter(function (c) { return c[0].trim(); });
+    return p;
+  }
+  $('#btnSave').onclick = function () {
+    var p = collect(); $('#edErr').hidden = true;
+    if (!p.name.trim()) return err('Please enter the product name.');
+    if (!p.cat.trim()) return err('Please enter a category, for example Winter.');
+    if (!p.photos.length) return err('Please add at least one photo.');
+    if (!p.colours.length) p.colours = [['Standard', '#b9b0c4']];
+    busy(true, 'Saving...');
+    (editingId ? api('PUT', '/admin/products/' + encodeURIComponent(editingId), p) : api('POST', '/admin/products', p))
+      .then(function () { toast('Saved. It is live on the shop.'); dirty = false; showList(); return loadList(); })
+      .catch(function (er) { err(er.message); }).then(function () { busy(false); });
+  };
+  function err(m) { $('#edErr').textContent = m; $('#edErr').hidden = false; window.scrollTo(0, 0); }
+  function leave() { if (dirty && !confirm('You have unsaved changes. Leave without saving?')) return; showList(); }
+  $('#btnBack').onclick = leave; $('#btnCancel').onclick = leave;
+  $('#btnDel').onclick = function () { var p = products.filter(function (x) { return x.id === editingId; })[0]; if (p) confirmDelete(p); };
+  window.addEventListener('beforeunload', function (e) { if (dirty && !$('#editView').hidden) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- change password ---------- */
+  $('#btnPw').onclick = function () {
+    var d = document.createElement('div'); d.className = 'scrim';
+    d.innerHTML = '<form class="card" role="dialog" aria-modal="true"><h3>Change password</h3><div class="err" hidden id="pwErr"></div>' +
+      '<input type="text" autocomplete="username" value="owner" hidden><label class="l">Current password<input class="in" id="pwOld" type="password" autocomplete="current-password" required></label>' +
+      '<label class="l">New password <span class="hint">at least 10 characters</span><input class="in" id="pwNew" type="password" autocomplete="new-password" minlength="10" required></label>' +
+      '<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn out" data-no>Cancel</button><button class="btn" type="submit">Change password</button></div></form>';
+    document.body.appendChild(d); $('#pwOld').focus();
+    d.addEventListener('click', function (e) { if (e.target.matches('[data-no]') || e.target === d) d.remove(); });
+    d.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      api('POST', '/admin/password', { current: $('#pwOld').value, next: $('#pwNew').value })
+        .then(function () { d.remove(); toast('Password changed'); })
+        .catch(function (er) { $('#pwErr').textContent = er.message; $('#pwErr').hidden = false; });
+    });
+  };
+
+  /* ---------- start ---------- */
+  function start() { return api('GET', '/admin/me').then(function () { showList(); return loadList(); }); }
+  api('GET', '/admin/me').then(function () { showList(); return loadList(); }).catch(function () { showLogin(); });
+})();
+</script>
+</body>
+</html>

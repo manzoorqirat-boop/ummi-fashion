@@ -1,7 +1,7 @@
 /* ============================================================
    UMMI FASHION STYLE - PRODUCT LIST
-   To add a product: copy one block below, paste it after the last one
-   (keep the comma between blocks), change the details, and upload the
+   BACKUP LIST. Day-to-day changes are made in the owner area (/admin/). The shop only
+   uses this list if the database cannot be reached. To change it: copy one block,
    photos to the "img" folder and videos to the "video" folder.
    Then upload the whole folder again to Cloudflare Pages.
 

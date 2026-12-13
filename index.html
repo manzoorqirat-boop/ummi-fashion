@@ -170,6 +170,9 @@ section.sec{padding-block:20px}
 .rate{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted)}
 .rate b{display:inline-flex;align-items:center;gap:3px;background:var(--green);color:#fff;border-radius:999px;padding:1px 8px;font-size:.76rem}
 .rate b svg{width:10px;height:10px;fill:#fff;stroke:none}
+.card.sk{min-height:300px;background:linear-gradient(100deg,#f1ecf5 30%,#fbf8fd 50%,#f1ecf5 70%) 0 0/300% 100%;animation:sk 1.2s linear infinite;border-color:transparent}
+.card.sk:hover{transform:none;box-shadow:none}
+@keyframes sk{to{background-position:-300% 0}}
 .soon{text-decoration:none;color:inherit;aspect-ratio:auto;border:2px dashed #dfc3d6;background:linear-gradient(160deg,#fff,var(--blush));border-radius:var(--r);display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:18px 14px;min-height:260px}
 .soon img{width:62px;height:62px;border-radius:16px}
 .soon h3{font-size:1.05rem;color:var(--plum2)}
@@ -369,7 +372,7 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
     <div class="head"><h2><span class="s">Our</span> collection</h2><span class="sub" id="count"></span></div>
     <div class="chips" id="sortRow" role="group" aria-label="Sort products" hidden></div>
     <div class="filt" id="filt"><span>Showing <b id="filtName"></b></span><button id="filtClear">Clear</button></div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div></div>
     <p class="empty" id="empty" hidden>Nothing matches that search. Try another word, or ask us on WhatsApp.</p>
   </div></section>
 
@@ -446,6 +449,7 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 <script src="products.js"></script>
 <script>
 (function () {
+function boot(LIST) {
   var WA = '919310077460', CKEY = 'ummi-cart-v5';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -463,7 +467,7 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 
   /* ---------- products (from products.js) ---------- */
   function valid(p) { return p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.cat === 'string' && Array.isArray(p.photos) && p.photos.length; }
-  var P = (window.UMMI_PRODUCTS || []).filter(valid).map(function (p) {
+  var P = (LIST || []).filter(valid).map(function (p) {
     p.price = Number(p.price) || 0; p.mrp = Number(p.mrp) || 0;
     p.videos = Array.isArray(p.videos) ? p.videos : [];
     p.colours = Array.isArray(p.colours) && p.colours.length ? p.colours : [['Standard', '#b9b0c4']];
@@ -776,6 +780,16 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 
   if (!P.length) { $('#grid').innerHTML = '<p class="empty" style="grid-column:1/-1">Our collection is being updated. Message us on WhatsApp to see what is new.</p>'; }
   drawBanners(); redrawHome(); drawCart(); setHH(); setTimeout(setHH, 300); route();
+}
+/* Products come from the owner database (/api/products). If that is unreachable, use products.js. */
+var started = false, fallback = window.UMMI_PRODUCTS || [];
+function go(list) { if (started) return; started = true; boot(list); }
+var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+var timer = setTimeout(function () { if (ctrl) ctrl.abort(); go(fallback); }, 5000);
+fetch('/api/products', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+  .then(function (r) { if (!r.ok || (r.headers.get('content-type') || '').indexOf('json') < 0) throw new Error('no api'); return r.json(); })
+  .then(function (l) { clearTimeout(timer); go(Array.isArray(l) ? l : fallback); })
+  .catch(function () { clearTimeout(timer); go(fallback); });
 })();
 </script>
 </body>
