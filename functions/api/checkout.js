@@ -1,0 +1,103 @@
+import { json, fail, clientIp } from '../_lib.js';
+import { ensureShopTables, shopSettings, deliveryFor, newOrderId, createRazorpayOrder, sameOrigin } from '../_shop.js';
+
+// Public: turns the cart into an order. Prices always come from the database, never from the browser.
+const WINDOW = 15 * 60 * 1000, MAX_PER_IP = 8;
+
+const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
+  'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+  'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
+
+class Bad extends Error {}
+function text(v, min, max, label) {
+  v = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+  if (v.length < min) throw new Bad(min > 1 ? `Please enter your ${label}.` : `Please enter ${label}.`);
+  if (v.length > max) throw new Bad(`${label[0].toUpperCase() + label.slice(1)} is too long.`);
+  return v;
+}
+function cleanCustomer(c) {
+  if (!c || typeof c !== 'object') throw new Bad('Please fill in your delivery details.');
+  const out = {};
+  out.name = text(c.name, 2, 80, 'name');
+  let phone = String(c.phone || '').replace(/[^\d]/g, '');
+  if (phone.length === 12 && phone.startsWith('91')) phone = phone.slice(2);
+  if (phone.length === 11 && phone.startsWith('0')) phone = phone.slice(1);
+  if (!/^[6-9]\d{9}$/.test(phone)) throw new Bad('Please enter a 10-digit mobile number.');
+  out.phone = phone;
+  const email = typeof c.email === 'string' ? c.email.trim() : '';
+  if (email && (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new Bad('Please check your email address.');
+  out.email = email;
+  out.address = text(c.address, 5, 300, 'address');
+  out.city = text(c.city, 2, 60, 'city');
+  if (!STATES.includes(c.state)) throw new Bad('Please choose your state.');
+  out.state = c.state;
+  const pin = String(c.pincode || '').trim();
+  if (!/^[1-9]\d{5}$/.test(pin)) throw new Bad('Please enter a 6-digit pincode.');
+  out.pincode = pin;
+  out.note = typeof c.note === 'string' ? c.note.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+  return out;
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!sameOrigin(request)) return fail('Bad request', 403);
+  await ensureShopTables(env);
+
+  const ip = clientIp(request), since = Date.now() - WINDOW;
+  await env.DB.prepare('DELETE FROM checkout_attempts WHERE ts<?').bind(since).run();
+  const a = await env.DB.prepare('SELECT COUNT(*) AS n FROM checkout_attempts WHERE ip=? AND ts>=?').bind(ip, since).first();
+  if ((a.n || 0) >= MAX_PER_IP) return fail('Too many tries. Please wait a few minutes, or order on WhatsApp.', 429);
+  await env.DB.prepare('INSERT INTO checkout_attempts(ip,ts) VALUES(?,?)').bind(ip, Date.now()).run();
+
+  let body; try { body = await request.json(); } catch (e) { return fail('Bad request'); }
+  const settings = await shopSettings(env);
+  const method = body && body.method;
+  if (method === 'online' && !settings.online) return fail('Online payment is not available right now. Please choose another way or order on WhatsApp.');
+  if (method === 'cod' && !settings.cod) return fail('Cash on delivery is not available right now.');
+  if (method !== 'online' && method !== 'cod') return fail('Please choose how you want to pay.');
+
+  let customer, lines;
+  try {
+    customer = cleanCustomer(body.customer);
+    const items = body.items;
+    if (!Array.isArray(items) || !items.length) throw new Bad('Your cart is empty.');
+    if (items.length > 30) throw new Bad('Too many items in one order. Please split it or order on WhatsApp.');
+    const { results } = await env.DB.prepare('SELECT id, json FROM products').all();
+    const byId = new Map(results.map((r) => [r.id, JSON.parse(r.json)]));
+    lines = items.map((it) => {
+      const p = it && typeof it.id === 'string' ? byId.get(it.id) : null;
+      if (!p) throw new Bad('An item in your cart is no longer available. Please remove it and try again.');
+      const ci = Number(it.ci), oi = Number(it.oi), n = Number(it.n);
+      const colour = Number.isInteger(ci) && p.colours[ci];
+      if (!colour) throw new Bad(`Please choose the colour of ${p.name} again.`);
+      let option = '';
+      if (p.option) { option = Number.isInteger(oi) && p.option.values[oi]; if (!option) throw new Bad(`Please choose the ${p.option.label || 'type'} of ${p.name} again.`); }
+      if (!Number.isInteger(n) || n < 1 || n > 20) throw new Bad('Quantity must be from 1 to 20.');
+      if (!(p.price > 0)) throw new Bad(`${p.name} has no price yet. Please order it on WhatsApp.`);
+      return { id: p.id, name: p.name, colour: colour[0], option, unit: p.price, n, amount: p.price * n };
+    });
+  } catch (e) { if (e instanceof Bad) return fail(e.message); throw e; }
+
+  const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+  const delivery = deliveryFor(settings, subtotal);
+  const total = subtotal + delivery;
+  if (total > 500000) return fail('This order is too large to pay online. Please order on WhatsApp.');
+
+  let id = newOrderId();
+  for (let i = 0; i < 3 && (await env.DB.prepare('SELECT 1 AS x FROM orders WHERE id=?').bind(id).first()); i++) id = newOrderId();
+
+  let rzp = null;
+  if (method === 'online') {
+    try { rzp = await createRazorpayOrder(env, { amountPaise: total * 100, receipt: id }); }
+    catch (e) { console.log(String(e)); return fail('Could not start the payment. Please try again, or order on WhatsApp.', 502); }
+  }
+  const now = Date.now();
+  await env.DB.prepare(`INSERT INTO orders(id,created_at,updated_at,status,payment,method,subtotal,delivery,total,customer,items,rzp_order_id)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .bind(id, now, now, 'new', method === 'online' ? 'pending' : 'cod', method, subtotal, delivery, total,
+      JSON.stringify(customer), JSON.stringify(lines), rzp ? rzp.id : null).run();
+
+  const out = { id, method, subtotal, delivery, total };
+  if (rzp) out.razorpay = { key: env.RAZORPAY_KEY_ID, orderId: rzp.id, amount: rzp.amount, currency: rzp.currency };
+  return json(out, 201);
+}
