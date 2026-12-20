@@ -54,7 +54,13 @@ export async function onRequestPost({ request, env }) {
   const method = body && body.method;
   if (method === 'online' && !settings.online) return fail('Online payment is not available right now. Please choose another way or order on WhatsApp.');
   if (method === 'cod' && !settings.cod) return fail('Cash on delivery is not available right now.');
-  if (method !== 'online' && method !== 'cod') return fail('Please choose how you want to pay.');
+  if (method === 'upi' && !settings.upi) return fail('UPI payment is not available right now. Please choose another way or order on WhatsApp.');
+  if (method !== 'online' && method !== 'cod' && method !== 'upi') return fail('Please choose how you want to pay.');
+  let utr = '';
+  if (method === 'upi') {
+    utr = String(body.utr || '').replace(/\s+/g, '');
+    if (!/^\d{12}$/.test(utr)) return fail('Please enter the 12-digit UPI transaction ID (UTR) from your UPI app.');
+  }
 
   let customer, lines;
   try {
@@ -82,6 +88,9 @@ export async function onRequestPost({ request, env }) {
   const delivery = deliveryFor(settings, subtotal);
   const total = subtotal + delivery;
   if (total > 500000) return fail('This order is too large to pay online. Please order on WhatsApp.');
+  // A UPI customer has already paid the amount they saw, so stop if the price changed in between.
+  if (method === 'upi' && Number(body.expectedTotal) !== total) return fail(`The total is now ₹${total.toLocaleString('en-IN')}, not the amount you paid. Please message us on WhatsApp with your UPI transaction ID and we will sort it out.`, 409);
+  if (method === 'upi' && (await env.DB.prepare("SELECT 1 AS x FROM orders WHERE method='upi' AND rzp_payment_id=?").bind(utr).first())) return fail('This UPI transaction ID was already used for another order. Please check it, or message us on WhatsApp.');
 
   let id = newOrderId();
   for (let i = 0; i < 3 && (await env.DB.prepare('SELECT 1 AS x FROM orders WHERE id=?').bind(id).first()); i++) id = newOrderId();
@@ -94,10 +103,12 @@ export async function onRequestPost({ request, env }) {
   const now = Date.now();
   await env.DB.prepare(`INSERT INTO orders(id,created_at,updated_at,status,payment,method,subtotal,delivery,total,customer,items,rzp_order_id)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
-    .bind(id, now, now, 'new', method === 'online' ? 'pending' : 'cod', method, subtotal, delivery, total,
+    .bind(id, now, now, 'new', method === 'online' ? 'pending' : method, method, subtotal, delivery, total,
       JSON.stringify(customer), JSON.stringify(lines), rzp ? rzp.id : null).run();
+  if (utr) await env.DB.prepare('UPDATE orders SET rzp_payment_id=? WHERE id=?').bind(utr, id).run();
 
   const out = { id, method, subtotal, delivery, total };
+  if (utr) out.utr = utr;
   if (rzp) out.razorpay = { key: env.RAZORPAY_KEY_ID, orderId: rzp.id, amount: rzp.amount, currency: rzp.currency };
   return json(out, 201);
 }

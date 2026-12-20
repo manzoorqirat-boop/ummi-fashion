@@ -38,6 +38,16 @@ ONLINE ORDERS AND PAYMENTS
   customer, and mark cash on delivery orders as "Cash received".
   Cash on delivery and the delivery charge are set at the bottom of the Orders page.
 
+  PAY BY UPI (straight to your UPI ID, no Razorpay needed)
+  Owner area > Orders > bottom card: tick "Allow payment by UPI", enter your UPI ID,
+  optionally upload a photo of your UPI QR, then Save.
+  The customer sees the amount, a "Pay with a UPI app" button, your QR and UPI ID.
+  After paying, they paste the 12-digit UPI transaction ID (UTR) and place the order.
+  The order shows "UPI: check payment". Check your UPI or bank app for that amount and
+  transaction ID, then tap "UPI received" and send the parcel.
+  A business UPI ID (PhonePe Business, Paytm for Business, GPay for Business or your bank)
+  works best: some UPI apps block fixed-amount payments to personal UPI IDs.
+
   TURN ON ONLINE PAYMENT (all from the phone)
   1. Razorpay dashboard (dashboard.razorpay.com) > Account & Settings > API Keys.
      Use Test Mode first. Generate a key: you get a Key ID (rzp_test_...) and a Key Secret.

@@ -1,15 +1,24 @@
 import { json, fail, setSetting } from '../../_lib.js';
-import { shopSettings } from '../../_shop.js';
+import { shopSettings, UPI_ID_RE, UPI_QR_RE } from '../../_shop.js';
 
-// Owner: cash on delivery on/off and the delivery charge. Online payment turns on when the Razorpay keys are set.
+// Owner: cash on delivery, direct UPI and the delivery charge. Online payment turns on when the Razorpay keys are set.
 export async function onRequestGet({ env }) { return json(await shopSettings(env)); }
 export async function onRequestPut({ request, env }) {
   let b; try { b = await request.json(); } catch (e) { return fail('Bad request'); }
   const fee = Math.round(Number(b.deliveryFee || 0)), free = Math.round(Number(b.freeAbove || 0));
   if (!Number.isFinite(fee) || fee < 0 || fee > 10000) return fail('Delivery charge must be from 0 to 10,000');
   if (!Number.isFinite(free) || free < 0 || free > 1000000) return fail('Free delivery amount must be from 0 to 10,00,000');
+  const upiId = String(b.upiId || '').trim(), upiName = String(b.upiName || '').trim(), upiQr = String(b.upiQr || '');
+  if (upiId && !UPI_ID_RE.test(upiId)) return fail('UPI ID should look like yourname@okaxis');
+  if (b.upi && !upiId) return fail('Enter your UPI ID to turn on UPI payment');
+  if (upiName.length > 50) return fail('Name shown in UPI apps is too long (max 50 characters)');
+  if (upiQr && !UPI_QR_RE.test(upiQr)) return fail('Please upload the QR photo again');
   await setSetting(env, 'shop_cod', b.cod ? '1' : '0');
   await setSetting(env, 'shop_delivery_fee', String(fee));
   await setSetting(env, 'shop_free_above', String(free));
+  await setSetting(env, 'shop_upi', b.upi ? '1' : '0');
+  await setSetting(env, 'shop_upi_id', upiId);
+  await setSetting(env, 'shop_upi_name', upiName);
+  await setSetting(env, 'shop_upi_qr', upiQr);
   return json(await shopSettings(env));
 }

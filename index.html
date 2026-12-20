@@ -351,6 +351,12 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 .sum div{display:flex;justify-content:space-between;gap:10px}
 .sum .t{font-weight:700;font-size:1.05rem;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
 .btn:disabled{opacity:.6;cursor:wait}
+.upi{display:grid;gap:10px;border:1.5px solid var(--purple);border-radius:12px;padding:14px;background:#fff}
+.upi .amt{font-size:1.5rem;font-weight:700;color:var(--plum2);text-align:center}
+.upi .qr{width:200px;max-width:70%;justify-self:center;border-radius:10px;border:1px solid var(--line);display:block}
+.upi .vpa{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:.95rem}
+.upi .vpa b{font-variant-numeric:tabular-nums}
+.upi ol{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:3px}
 .done{padding:30px 4px;text-align:center;display:grid;gap:10px;justify-items:center}
 .done .ok{width:64px;height:64px;border-radius:50%;background:#e6f6ef;color:var(--green);display:grid;place-items:center}
 .done .ok svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -487,6 +493,14 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
         <h3>Payment</h3>
         <div class="pay" id="payOpts"></div>
         <div class="sum" id="coSum"></div>
+        <div class="upi" id="upiBox" hidden>
+          <div class="amt" id="upiAmt"></div>
+          <a class="btn wa wide" id="upiApp" href="#">Pay with a UPI app</a>
+          <img class="qr" id="upiQr" alt="UPI QR code to scan" hidden>
+          <div class="vpa">UPI ID: <b id="upiVpa"></b><button type="button" class="copy" id="upiCopy">Copy</button></div>
+          <ol><li>Pay the exact amount above to this UPI ID (tap the button, scan the QR or copy the ID).</li><li>Copy the 12-digit UPI transaction ID (UTR) from your UPI app.</li><li>Paste it below and place your order. We check the payment, then send your order.</li></ol>
+          <label class="l">UPI transaction ID (UTR) *<input class="in" name="utr" inputmode="numeric" maxlength="16" placeholder="12-digit number" autocomplete="off"></label>
+        </div>
       </form>
     </div>
     <div class="foot" id="coFoot" hidden>
@@ -740,7 +754,7 @@ function boot(LIST) {
 
   /* ---------- cart ---------- */
   var lastFocus = null;
-  var CFG = { online: false, cod: false, deliveryFee: 0, freeAbove: 0 }; /* from /api/shop-config */
+  var CFG = { online: false, cod: false, upi: false, upiId: '', upiName: '', upiQr: '', deliveryFee: 0, freeAbove: 0 }; /* from /api/shop-config */
   var step = 'cart', pending = null, paying = false;
   var cart = load(CKEY); if (!Array.isArray(cart)) cart = [];
   function okLine(l) { var p = l && byId(l.id); return p && p.colours[l.ci] && (!p.option || p.option.values[l.oi]); }
@@ -770,7 +784,7 @@ function boot(LIST) {
     var name = ($('#cName').value || '').trim();
     $('#send').href = wa('Hello Ummi Fashion Style, I would like to order:\n' + cart.map(function (l, i) { var p = byId(l.id); return (i + 1) + '. ' + lineName(l) + ' x ' + l.n + ' - ' + (p.price > 0 ? rs(p.price * l.n) : 'please share price') + '\n   ' + pageUrl(p.id); }).join('\n') +
       '\nEstimated total: ' + (total() > 0 ? rs(total()) : '') + (unpriced() ? (total() > 0 ? ' + ' : '') + 'some items need a price' : '') + (name ? '\nName: ' + name : '') + '\nPlease confirm availability and delivery.');
-    var on = CFG.online || CFG.cod, co = canCheckout();
+    var on = anyPay(), co = canCheckout();
     $('#goCo').hidden = !co; $('#orLine').hidden = !co; $('#totL').textContent = co ? 'Items total' : 'Estimated total';
     $('#coNote').hidden = !(on && unpriced());
     $('#coNote').textContent = 'Items with "Ask price" can only be ordered on WhatsApp. Remove them to check out here.';
@@ -796,19 +810,22 @@ function boot(LIST) {
     'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
     'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
   $('#coState').innerHTML = '<option value="">Choose your state</option>' + STATES.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
-  function canCheckout() { return (CFG.online || CFG.cod) && cart.length > 0 && !unpriced(); }
+  function anyPay() { return CFG.online || CFG.cod || CFG.upi; }
+  function canCheckout() { return anyPay() && cart.length > 0 && !unpriced(); }
   function deliveryFee(sub) { return !CFG.deliveryFee || (CFG.freeAbove && sub >= CFG.freeAbove) ? 0 : CFG.deliveryFee; }
   function perkText() {
     if (CFG.online) return 'Pay securely online with UPI, cards or netbanking' + (CFG.cod ? ', or cash on delivery' : '') + '. We confirm delivery with you on WhatsApp.';
-    if (CFG.cod) return 'Cash on delivery available. We confirm delivery with you on WhatsApp.';
+    if (CFG.upi || CFG.cod) return 'Pay ' + (CFG.upi && CFG.cod ? 'by UPI or cash on delivery' : CFG.upi ? 'by UPI' : 'cash on delivery') + '. We confirm delivery with you on WhatsApp.';
     return 'Delivery, payment and sizing are confirmed with you on WhatsApp.';
   }
   function applyCfg() {
-    var on = CFG.online || CFG.cod;
-    if (on) {
-      $('#trOrder').textContent = CFG.online ? 'Pay online or on WhatsApp' : 'Order here or on WhatsApp';
+    if (anyPay()) {
+      var ways = [];
+      if (CFG.online) ways.push('pay online with UPI or card'); else if (CFG.upi) ways.push('pay by UPI');
+      if (CFG.cod) ways.push('choose cash on delivery');
+      $('#trOrder').textContent = CFG.online || CFG.upi ? 'Pay online or on WhatsApp' : 'Order here or on WhatsApp';
       $('#st2h').textContent = 'Check out or WhatsApp us';
-      $('#st2p').textContent = (CFG.online ? 'Pay online with UPI or card' + (CFG.cod ? ', or choose cash on delivery' : '') : 'Place your order here and pay cash on delivery') + '. Or send your list on WhatsApp.';
+      $('#st2p').textContent = 'Check out here and ' + ways.join(', or ') + '. Or send your list on WhatsApp.';
       $('#st3p').textContent = 'We confirm availability and delivery with you.';
     }
     if ($('#perkPay')) $('#perkPay').textContent = perkText();
@@ -826,6 +843,7 @@ function boot(LIST) {
   function drawPay() {
     var opts = [], m = method();
     if (CFG.online) opts.push(['online', 'Pay online', 'UPI, cards, netbanking or wallets, secured by Razorpay']);
+    if (CFG.upi) opts.push(['upi', 'Pay by UPI', 'Google Pay, PhonePe, Paytm or any UPI app. We check the payment, then send your order']);
     if (CFG.cod) opts.push(['cod', 'Cash on delivery', 'Pay in cash when the parcel arrives']);
     if (!opts.some(function (o) { return o[0] === m; })) m = opts.length ? opts[0][0] : '';
     $('#payOpts').innerHTML = opts.map(function (o) { return '<label><input type="radio" name="pm" value="' + o[0] + '"' + (o[0] === m ? ' checked' : '') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></label>'; }).join('');
@@ -835,10 +853,24 @@ function boot(LIST) {
     $('#coSum').innerHTML = '<div><span>Items (' + n + ')</span><span>' + rs(sub) + '</span></div><div><span>Delivery</span><span>' + (del ? rs(del) : 'Free') + '</span></div>' +
       (del && CFG.freeAbove ? '<div><small style="color:var(--muted)">Free delivery on orders of ' + rs(CFG.freeAbove) + ' or more</small></div>' : '') +
       '<div class="t"><span>Total</span><span>' + rs(sub + del) + '</span></div>';
-    if (!paying) $('#coPay').textContent = method() === 'cod' ? 'Place order · ' + rs(sub + del) : 'Pay ' + rs(sub + del);
+    var m = method(), tot = sub + del;
+    if (!paying) $('#coPay').textContent = m === 'cod' ? 'Place order · ' + rs(tot) : m === 'upi' ? 'I have paid · Place order' : 'Pay ' + rs(tot);
+    $('#upiBox').hidden = m !== 'upi';
+    if (m === 'upi') {
+      $('#upiAmt').textContent = 'Pay ' + rs(tot);
+      $('#upiVpa').textContent = CFG.upiId;
+      $('#upiApp').href = 'upi://pay?pa=' + encodeURIComponent(CFG.upiId).replace(/%40/g, '@') + '&pn=' + encodeURIComponent(CFG.upiName || 'Ummi Fashion Style') + '&am=' + tot.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Ummi Fashion order');
+      if (CFG.upiQr) { $('#upiQr').src = CFG.upiQr; $('#upiQr').hidden = false; } else $('#upiQr').hidden = true;
+    }
   }
   function phone10(p) { p = String(p || '').replace(/\D/g, ''); if (p.length === 12 && p.indexOf('91') === 0) p = p.slice(2); if (p.length === 11 && p.charAt(0) === '0') p = p.slice(1); return p; }
-  function details() { var f = $('#coForm').elements, o = {}; ['name', 'phone', 'email', 'address', 'city', 'pincode', 'state', 'note'].forEach(function (k) { o[k] = (f[k].value || '').trim(); }); return o; }
+  var FIELDS = ['name', 'phone', 'email', 'address', 'city', 'pincode', 'state', 'note'];
+  function details() { var f = $('#coForm').elements, o = {}; FIELDS.forEach(function (k) { o[k] = (f[k].value || '').trim(); }); return o; }
+  /* keep the form if the phone reloads the page while the customer is in a UPI app */
+  var FKEY = 'ummi-checkout-form';
+  try { var saved = JSON.parse(sessionStorage.getItem(FKEY) || 'null'); if (saved) FIELDS.concat('utr').forEach(function (k) { if (saved[k]) $('#coForm').elements[k].value = saved[k]; }); } catch (e) {}
+  $('#coForm').addEventListener('input', function () { try { var o = details(); o.utr = $('#coForm').elements.utr.value; sessionStorage.setItem(FKEY, JSON.stringify(o)); } catch (e) {} });
+  $('#upiCopy').onclick = function () { var v = CFG.upiId; try { navigator.clipboard.writeText(v).then(function () { toast('UPI ID copied'); }, function () { toast(v); }); } catch (e) { toast(v); } };
   function problem(d) {
     if (d.name.length < 2) return ['Please enter your full name.', 'name'];
     if (!/^[6-9]\d{9}$/.test(phone10(d.phone))) return ['Please enter a 10-digit mobile number.', 'phone'];
@@ -892,10 +924,11 @@ function boot(LIST) {
       .then(function (state) { busyPay(false); placed(res, d, state); });
   }
   function placed(res, d, state) {
-    pending = null; cart = []; saveCart();
-    var cod = res.method === 'cod';
-    var msg = 'Hello Ummi Fashion Style, I placed order ' + res.id + ' on your website (' + rs(res.total) + ', ' + (cod ? 'cash on delivery' : 'paid online') + '). Name: ' + d.name + '.';
+    pending = null; cart = []; saveCart(); try { sessionStorage.removeItem(FKEY); } catch (e) {} $('#coForm').elements.utr.value = '';
+    var cod = res.method === 'cod', upi = res.method === 'upi';
+    var msg = 'Hello Ummi Fashion Style, I placed order ' + res.id + ' on your website (' + rs(res.total) + ', ' + (cod ? 'cash on delivery' : upi ? 'paid by UPI, transaction ID ' + res.utr : 'paid online') + '). Name: ' + d.name + '.';
     var line = cod ? 'Please keep ' + rs(res.total) + ' ready to pay in cash when the parcel arrives.'
+      : upi ? 'We will check your UPI payment of ' + rs(res.total) + ' and then send your order.'
       : state === 'paid' ? 'We have received your payment of ' + rs(res.total) + '.'
       : 'We are confirming your payment of ' + rs(res.total) + '. If money left your account, your order is safe.';
     $('#doneBody').innerHTML = '<div class="done"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><h3>Thank you, ' + esc(d.name.split(' ')[0]) + '!</h3><p>Your order number</p><span class="oid">' + esc(res.id) + '</span>' +
@@ -911,12 +944,18 @@ function boot(LIST) {
     if (!m) { showErr('Please choose how you want to pay.'); return; }
     showErr('');
     var items = cart.map(function (l) { return { id: l.id, ci: l.ci, oi: l.oi, n: l.n }; });
+    var body = { items: items, customer: d, method: m };
+    if (m === 'upi') {
+      var utr = ($('#coForm').elements.utr.value || '').replace(/\s+/g, '');
+      if (!/^\d{12}$/.test(utr)) { showErr('Please paste the 12-digit UPI transaction ID (UTR) from your UPI app. Pay first if you have not paid yet.'); $('#coForm').elements.utr.focus(); return; }
+      body.utr = utr; body.expectedTotal = total() + deliveryFee(total());
+    }
     var key = JSON.stringify([items, d, m]);
     if (pending && pending.key === key) { busyPay(true); openRazorpay(pending.res, d).catch(function (e) { showErr(e.message); }).then(function () { busyPay(false); }); return; }
     busyPay(true);
-    post('/api/checkout', { items: items, customer: d, method: m })
+    post('/api/checkout', body)
       .then(function (res) {
-        if (res.method === 'cod') { busyPay(false); placed(res, d, 'cod'); return; }
+        if (res.method === 'cod' || res.method === 'upi') { busyPay(false); placed(res, d, res.method); return; }
         pending = { key: key, res: res };
         return openRazorpay(res, d).then(function () { busyPay(false); });
       })
@@ -929,7 +968,7 @@ function boot(LIST) {
   $('#payOpts').addEventListener('change', drawSum);
   fetch('/api/shop-config', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('no config'); return r.json(); })
-    .then(function (c) { if (c && typeof c === 'object') { CFG = { online: !!c.online, cod: !!c.cod, deliveryFee: Number(c.deliveryFee) || 0, freeAbove: Number(c.freeAbove) || 0 }; applyCfg(); } })
+    .then(function (c) { if (c && typeof c === 'object') { CFG = { online: !!c.online, cod: !!c.cod, upi: !!(c.upi && c.upiId), upiId: String(c.upiId || ''), upiName: String(c.upiName || ''), upiQr: /^\/media\/u\/[A-Za-z0-9_\-.]+$/.test(c.upiQr || '') ? c.upiQr : '', deliveryFee: Number(c.deliveryFee) || 0, freeAbove: Number(c.freeAbove) || 0 }; applyCfg(); } })
     .catch(function () {});
 
   /* ---------- contact ---------- */
