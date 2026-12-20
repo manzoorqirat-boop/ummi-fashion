@@ -6,7 +6,7 @@ FILES
   index.html      the website
   products.js     backup product list (the owner area is used for day-to-day changes)
   admin/          the owner area
-  functions/      the back end (login, products API, uploads)
+  functions/      the back end (login, products API, uploads, checkout, payments, orders)
   schema.sql      the database tables
   img/            product photos, share image, icons
   video/          product videos
@@ -27,6 +27,37 @@ OWNER AREA (add, edit, remove products, photos and videos)
   After 6 wrong passwords the login locks for 15 minutes.
   Products live in a Cloudflare D1 database (ummi-db); uploaded files in R2 (ummi-media).
   products.js is only a backup list that the shop uses if the database cannot be reached.
+
+ONLINE ORDERS AND PAYMENTS
+  Customers can check out from the cart: they enter their delivery address and pay
+  online (Razorpay: UPI, cards, netbanking, wallets) or choose cash on delivery.
+  The WhatsApp button still works as before. Items with "Ask price" (price 0) can only
+  be ordered on WhatsApp, so set a price on a product to sell it online.
+  Orders: owner area > Orders. Change status (New, Confirmed, Shipped, Delivered,
+  Cancelled), add a note such as the courier tracking number, call or WhatsApp the
+  customer, and mark cash on delivery orders as "Cash received".
+  Cash on delivery and the delivery charge are set at the bottom of the Orders page.
+
+  TURN ON ONLINE PAYMENT (all from the phone)
+  1. Razorpay dashboard (dashboard.razorpay.com) > Account & Settings > API Keys.
+     Use Test Mode first. Generate a key: you get a Key ID (rzp_test_...) and a Key Secret.
+  2. Cloudflare dashboard > Workers & Pages > ummi-fashion > Settings >
+     Variables and Secrets > Production > Add:
+       RAZORPAY_KEY_ID          the Key ID          (type: Text)
+       RAZORPAY_KEY_SECRET      the Key Secret      (type: Secret)
+       RAZORPAY_WEBHOOK_SECRET  any long random text you make up (type: Secret)
+  3. Razorpay dashboard > Account & Settings > Webhooks > Add new webhook:
+       URL     https://ummi.qmsofts.com/api/payment/webhook
+       Secret  the same text as RAZORPAY_WEBHOOK_SECRET
+       Events  order.paid, payment.captured, payment.failed
+     (Webhooks are set separately in Test Mode and Live Mode.)
+  4. Cloudflare > ummi-fashion > Deployments > latest > Retry deployment, so the new
+     variables are used. The checkout now shows "Pay online".
+  5. To take real money: complete Razorpay activation (KYC), switch Razorpay to
+     Live Mode, make live keys and a live webhook, and replace the three variables
+     with the live values. Then redeploy again.
+  Test cards and UPI ids for Test Mode: razorpay.com/docs/payments/payments/test-card-details
+  Keys are never stored in this folder. Do not paste them into any file here.
 
 NOTE ABOUT THE VIDEO
   video/red-beauty-reel.mp4 was made from the five product photos as a placeholder.

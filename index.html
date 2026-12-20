@@ -331,6 +331,32 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 .foot .tot{display:flex;justify-content:space-between;font-size:1.05rem;font-weight:600}
 .foot small{color:var(--muted)}
 .note0{padding:40px 6px;text-align:center;color:var(--muted)}
+.foot .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem}
+.foot .or::before,.foot .or::after{content:'';flex:1;height:1px;background:var(--line)}
+.cnote{background:#fff7e6;color:#7a4b00;border-radius:10px;padding:9px 12px;font-size:.86rem}
+/* ---- checkout ---- */
+.co{display:grid;gap:12px;padding:14px 0 18px}
+.co h3{font-size:1rem;color:var(--plum2);margin-top:4px}
+.co .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.co label.l span{font-weight:400}
+.co select.in{appearance:auto}
+.coerr{background:#fdecea;color:#b3261e;border-radius:10px;padding:10px 12px;font-size:.92rem}
+.pay{display:grid;gap:8px}
+.pay label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;background:#fff}
+.pay label:has(input:checked){border-color:var(--purple);background:var(--blush)}
+.pay input{grid-row:span 2;width:20px;height:20px;accent-color:var(--purple);margin:0}
+.pay b{font-weight:600}
+.pay small{color:var(--muted);font-size:.8rem}
+.sum{display:grid;gap:4px;font-size:.92rem;background:var(--bg);border-radius:12px;padding:12px}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum .t{font-weight:700;font-size:1.05rem;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.btn:disabled{opacity:.6;cursor:wait}
+.done{padding:30px 4px;text-align:center;display:grid;gap:10px;justify-items:center}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#e6f6ef;color:var(--green);display:grid;place-items:center}
+.done .ok svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.done h3{font-size:1.3rem;color:var(--plum2)}
+.done .oid{font-size:1.15rem;font-weight:700;letter-spacing:.04em;background:var(--blush);color:var(--purple);border-radius:10px;padding:6px 14px}
+.done p{color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:95;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -359,7 +385,7 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
   <div class="w">
     <div class="hero"><div class="banners" id="banners"></div><div class="dots" id="dots"></div></div>
     <div class="trust">
-      <div class="tr"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Order on WhatsApp</div>
+      <div class="tr"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span id="trOrder">Order on WhatsApp</span></div>
       <div class="tr"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.600 5.400 6 .9-4.300 4.200 1 5.900L12 16.600 6.700 19.400l1-5.900L3.400 9.300l6-.9z"/></svg>Premium fabrics</div>
       <div class="tr"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>Pakistani designs</div>
     </div>
@@ -382,8 +408,8 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
     <div class="head"><h2>How to order</h2></div>
     <ol class="steps">
       <li><h3>Pick your suit</h3><p>Choose a colour and type, then add it to your cart.</p></li>
-      <li><h3>Send it on WhatsApp</h3><p>One tap sends your list to us. No sign-up.</p></li>
-      <li><h3>We confirm</h3><p>We reply with availability, delivery and payment.</p></li>
+      <li><h3 id="st2h">Send it on WhatsApp</h3><p id="st2p">One tap sends your list to us. No sign-up.</p></li>
+      <li><h3>We confirm</h3><p id="st3p">We reply with availability, delivery and payment.</p></li>
     </ol>
   </div></section>
 
@@ -438,11 +464,36 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
     <div class="ph"><h2 id="cartH">Your cart</h2><button class="x" id="dX" aria-label="Close cart">&times;</button></div>
     <div class="lines" id="lines"></div>
     <div class="foot" id="foot">
-      <div class="tot"><span>Estimated total</span><b id="tot"></b></div>
+      <div class="tot"><span id="totL">Estimated total</span><b id="tot"></b></div>
+      <p class="cnote" id="coNote" hidden></p>
+      <button class="btn wide" id="goCo" hidden>Checkout</button>
+      <div class="or" id="orLine" hidden>or</div>
       <input class="in" id="cName" type="text" placeholder="Your name (optional)" aria-label="Your name">
       <a class="btn wa wide" id="send" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
-      <small>Final price and delivery are confirmed on WhatsApp.</small>
+      <small id="waNote">Final price and delivery are confirmed on WhatsApp.</small>
     </div>
+    <div class="lines" id="coBody" hidden>
+      <form class="co" id="coForm" novalidate>
+        <div class="coerr" id="coErr" role="alert" hidden></div>
+        <h3>Delivery address</h3>
+        <label class="l">Full name *<input class="in" name="name" autocomplete="name" maxlength="80" required></label>
+        <label class="l">Mobile number *<input class="in" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit mobile number" required></label>
+        <label class="l">Email <span>(optional, for the payment receipt)</span><input class="in" name="email" type="email" autocomplete="email" maxlength="120"></label>
+        <label class="l">Address *<textarea class="in" name="address" rows="2" style="min-height:70px" autocomplete="street-address" maxlength="300" placeholder="House no., street, area, landmark" required></textarea></label>
+        <div class="g2"><label class="l">City *<input class="in" name="city" autocomplete="address-level2" maxlength="60" required></label>
+        <label class="l">Pincode *<input class="in" name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" required></label></div>
+        <label class="l">State *<select class="in" name="state" autocomplete="address-level1" required id="coState"></select></label>
+        <label class="l">Note for us <span>(optional)</span><input class="in" name="note" maxlength="300" placeholder="e.g. stitching size, best time to call"></label>
+        <h3>Payment</h3>
+        <div class="pay" id="payOpts"></div>
+        <div class="sum" id="coSum"></div>
+      </form>
+    </div>
+    <div class="foot" id="coFoot" hidden>
+      <button class="btn wide" id="coPay">Pay</button>
+      <button class="btn out wide" id="coBack">Back to cart</button>
+    </div>
+    <div class="lines" id="doneBody" hidden></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -600,7 +651,7 @@ function boot(LIST) {
         '<div><div class="lbl">Quantity</div><div class="qty"><button id="pMinus" aria-label="Fewer">&minus;</button><span id="pQty">1</span><button id="pPlus" aria-label="More">+</button></div></div>' +
         '<div class="cta2"><button class="btn out" id="pAdd">Add to cart</button><a class="btn wa" id="pBuy" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></div>' +
       '</div>' +
-      '<div class="card2 perks"><div class="perk"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Delivery, payment and sizing are confirmed with you on WhatsApp.</span></div>' +
+      '<div class="card2 perks"><div class="perk"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span id="perkPay">' + perkText() + '</span></div>' +
         '<div class="perk"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.600 5.400 6 .9-4.300 4.200 1 5.900L12 16.600 6.700 19.400l1-5.900L3.400 9.300l6-.9z"/></svg><span>Premium Pakistani fabric and embroidery.</span></div></div>' +
       (p.details.length ? '<div class="card2"><h3>Product details</h3><table class="det"><tbody>' + p.details.map(function (d) { return '<tr><th scope="row">' + esc(d[0]) + '</th><td>' + esc(d[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
       (p.desc ? '<div class="card2"><h3>About this suit</h3><p class="desc">' + esc(p.desc) + '</p></div>' : '') +
@@ -689,6 +740,8 @@ function boot(LIST) {
 
   /* ---------- cart ---------- */
   var lastFocus = null;
+  var CFG = { online: false, cod: false, deliveryFee: 0, freeAbove: 0 }; /* from /api/shop-config */
+  var step = 'cart', pending = null, paying = false;
   var cart = load(CKEY); if (!Array.isArray(cart)) cart = [];
   function okLine(l) { var p = l && byId(l.id); return p && p.colours[l.ci] && (!p.option || p.option.values[l.oi]); }
   cart = cart.filter(okLine);
@@ -705,7 +758,7 @@ function boot(LIST) {
     cart = cart.filter(okLine);
     var count = cart.reduce(function (s, l) { return s + l.n; }, 0);
     ['#cartN', '#cartN2'].forEach(function (id) { $(id).textContent = count; $(id).hidden = !count; });
-    $('#foot').hidden = !cart.length;
+    $('#foot').hidden = !cart.length || step !== 'cart'; $('#lines').hidden = step !== 'cart';
     if (!cart.length) { $('#lines').innerHTML = '<div class="note0"><p style="font-size:1.2rem;color:var(--plum2);font-weight:700">Your cart is empty</p><p style="margin-top:6px">Pick a suit from the collection and it will appear here.</p><p style="margin-top:16px"><button class="btn sm" id="goShop">Browse products</button></p></div>'; return; }
     $('#lines').innerHTML = cart.map(function (l, i) {
       var p = byId(l.id), c = p.colours[l.ci];
@@ -717,18 +770,167 @@ function boot(LIST) {
     var name = ($('#cName').value || '').trim();
     $('#send').href = wa('Hello Ummi Fashion Style, I would like to order:\n' + cart.map(function (l, i) { var p = byId(l.id); return (i + 1) + '. ' + lineName(l) + ' x ' + l.n + ' - ' + (p.price > 0 ? rs(p.price * l.n) : 'please share price') + '\n   ' + pageUrl(p.id); }).join('\n') +
       '\nEstimated total: ' + (total() > 0 ? rs(total()) : '') + (unpriced() ? (total() > 0 ? ' + ' : '') + 'some items need a price' : '') + (name ? '\nName: ' + name : '') + '\nPlease confirm availability and delivery.');
+    var on = CFG.online || CFG.cod, co = canCheckout();
+    $('#goCo').hidden = !co; $('#orLine').hidden = !co; $('#totL').textContent = co ? 'Items total' : 'Estimated total';
+    $('#coNote').hidden = !(on && unpriced());
+    $('#coNote').textContent = 'Items with "Ask price" can only be ordered on WhatsApp. Remove them to check out here.';
+    $('#waNote').textContent = co ? 'Prefer chat? Send your list on WhatsApp and we confirm price and delivery.' : 'Final price and delivery are confirmed on WhatsApp.';
+    if (step === 'co') drawSum();
   }
-  function openCart() { lastFocus = document.activeElement; $('#drawer').hidden = false; $('#dX').focus(); }
+  function openCart() { lastFocus = document.activeElement; if (step === 'done' || (step === 'co' && !canCheckout())) setStep('cart'); $('#drawer').hidden = false; $('#dX').focus(); }
   function closeCart() { $('#drawer').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   $('#cartBtn').onclick = openCart; $('#cartBtn2').onclick = openCart; $('#dX').onclick = closeCart;
   $('#drawer').addEventListener('click', function (e) {
     if (e.target === $('#drawer')) { closeCart(); return; }
     if (e.target.id === 'goShop') { closeCart(); location.hash = '#shop'; return; }
+    if (e.target.id === 'doneShop') { closeCart(); setStep('cart'); location.hash = '#shop'; return; }
     var q = e.target.closest('[data-q]'), r = e.target.closest('[data-rm]');
     if (q) { var i = +q.dataset.i, l = cart[i]; l.n = Math.min(20, l.n + +q.dataset.q); if (l.n < 1) cart.splice(i, 1); saveCart(); drawCart(); }
     if (r) { cart.splice(+r.dataset.rm, 1); saveCart(); drawCart(); }
   });
   $('#cName').addEventListener('input', drawCart);
+
+  /* ---------- checkout + online payment (Razorpay) ---------- */
+  var STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
+    'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
+    'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+    'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
+  $('#coState').innerHTML = '<option value="">Choose your state</option>' + STATES.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+  function canCheckout() { return (CFG.online || CFG.cod) && cart.length > 0 && !unpriced(); }
+  function deliveryFee(sub) { return !CFG.deliveryFee || (CFG.freeAbove && sub >= CFG.freeAbove) ? 0 : CFG.deliveryFee; }
+  function perkText() {
+    if (CFG.online) return 'Pay securely online with UPI, cards or netbanking' + (CFG.cod ? ', or cash on delivery' : '') + '. We confirm delivery with you on WhatsApp.';
+    if (CFG.cod) return 'Cash on delivery available. We confirm delivery with you on WhatsApp.';
+    return 'Delivery, payment and sizing are confirmed with you on WhatsApp.';
+  }
+  function applyCfg() {
+    var on = CFG.online || CFG.cod;
+    if (on) {
+      $('#trOrder').textContent = CFG.online ? 'Pay online or on WhatsApp' : 'Order here or on WhatsApp';
+      $('#st2h').textContent = 'Check out or WhatsApp us';
+      $('#st2p').textContent = (CFG.online ? 'Pay online with UPI or card' + (CFG.cod ? ', or choose cash on delivery' : '') : 'Place your order here and pay cash on delivery') + '. Or send your list on WhatsApp.';
+      $('#st3p').textContent = 'We confirm availability and delivery with you.';
+    }
+    if ($('#perkPay')) $('#perkPay').textContent = perkText();
+    drawCart();
+  }
+  function setStep(s) {
+    step = s;
+    $('#coBody').hidden = $('#coFoot').hidden = s !== 'co';
+    $('#doneBody').hidden = s !== 'done';
+    $('#cartH').textContent = s === 'co' ? 'Checkout' : s === 'done' ? 'Order placed' : 'Your cart';
+    drawCart();
+    var body = s === 'co' ? $('#coBody') : s === 'done' ? $('#doneBody') : $('#lines'); body.scrollTop = 0;
+  }
+  function method() { var r = $('#coForm').querySelector('input[name=pm]:checked'); return r ? r.value : ''; }
+  function drawPay() {
+    var opts = [], m = method();
+    if (CFG.online) opts.push(['online', 'Pay online', 'UPI, cards, netbanking or wallets, secured by Razorpay']);
+    if (CFG.cod) opts.push(['cod', 'Cash on delivery', 'Pay in cash when the parcel arrives']);
+    if (!opts.some(function (o) { return o[0] === m; })) m = opts.length ? opts[0][0] : '';
+    $('#payOpts').innerHTML = opts.map(function (o) { return '<label><input type="radio" name="pm" value="' + o[0] + '"' + (o[0] === m ? ' checked' : '') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></label>'; }).join('');
+  }
+  function drawSum() {
+    var sub = total(), del = deliveryFee(sub), n = cart.reduce(function (s, l) { return s + l.n; }, 0);
+    $('#coSum').innerHTML = '<div><span>Items (' + n + ')</span><span>' + rs(sub) + '</span></div><div><span>Delivery</span><span>' + (del ? rs(del) : 'Free') + '</span></div>' +
+      (del && CFG.freeAbove ? '<div><small style="color:var(--muted)">Free delivery on orders of ' + rs(CFG.freeAbove) + ' or more</small></div>' : '') +
+      '<div class="t"><span>Total</span><span>' + rs(sub + del) + '</span></div>';
+    if (!paying) $('#coPay').textContent = method() === 'cod' ? 'Place order · ' + rs(sub + del) : 'Pay ' + rs(sub + del);
+  }
+  function phone10(p) { p = String(p || '').replace(/\D/g, ''); if (p.length === 12 && p.indexOf('91') === 0) p = p.slice(2); if (p.length === 11 && p.charAt(0) === '0') p = p.slice(1); return p; }
+  function details() { var f = $('#coForm').elements, o = {}; ['name', 'phone', 'email', 'address', 'city', 'pincode', 'state', 'note'].forEach(function (k) { o[k] = (f[k].value || '').trim(); }); return o; }
+  function problem(d) {
+    if (d.name.length < 2) return ['Please enter your full name.', 'name'];
+    if (!/^[6-9]\d{9}$/.test(phone10(d.phone))) return ['Please enter a 10-digit mobile number.', 'phone'];
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return ['Please check your email address.', 'email'];
+    if (d.address.length < 5) return ['Please enter your full address.', 'address'];
+    if (d.city.length < 2) return ['Please enter your city.', 'city'];
+    if (!/^[1-9]\d{5}$/.test(d.pincode)) return ['Please enter a 6-digit pincode.', 'pincode'];
+    if (!d.state) return ['Please choose your state.', 'state'];
+    return null;
+  }
+  function showErr(m) { $('#coErr').textContent = m || ''; $('#coErr').hidden = !m; if (m) $('#coBody').scrollTop = 0; }
+  function busyPay(on, txt) {
+    paying = on; $('#coPay').disabled = on; $('#coBack').disabled = on;
+    if (on) $('#coPay').textContent = txt || 'Please wait...'; else drawSum();
+  }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .catch(function () { throw new Error('Could not reach the shop. Check your internet and try again.'); })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; }); });
+  }
+  var rzpLoad = null;
+  function loadRzp() {
+    if (window.Razorpay) return Promise.resolve();
+    if (!rzpLoad) rzpLoad = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.async = true;
+      sc.onload = function () { res(); };
+      sc.onerror = function () { rzpLoad = null; sc.remove(); rej(new Error('Could not open the payment window. Check your internet and try again.')); };
+      document.head.appendChild(sc);
+    });
+    return rzpLoad;
+  }
+  function openRazorpay(res, d) {
+    return loadRzp().then(function () {
+      var finished = false;
+      var rp = new window.Razorpay({
+        key: res.razorpay.key, amount: res.razorpay.amount, currency: res.razorpay.currency, order_id: res.razorpay.orderId,
+        name: 'Ummi Fashion Style', description: 'Order ' + res.id, image: location.origin + '/img/apple-touch-icon.png',
+        prefill: { name: d.name, email: d.email, contact: '+91' + phone10(d.phone) },
+        notes: { order: res.id }, theme: { color: '#9f2089' },
+        handler: function (r) { finished = true; confirmPay(res, d, r); },
+        modal: { ondismiss: function () { if (!finished) toast('Payment not finished. Tap Pay to try again.'); } }
+      });
+      rp.on('payment.failed', function (r) { showErr('The payment did not go through' + (r && r.error && r.error.description ? ': ' + r.error.description : '.') + ' You can try again' + (CFG.cod ? ' or choose cash on delivery.' : '.')); });
+      rp.open();
+    });
+  }
+  function confirmPay(res, d, r) {
+    busyPay(true, 'Confirming payment...');
+    post('/api/payment/verify', { id: res.id, razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature })
+      .then(function () { return 'paid'; }, function () { return 'checking'; })
+      .then(function (state) { busyPay(false); placed(res, d, state); });
+  }
+  function placed(res, d, state) {
+    pending = null; cart = []; saveCart();
+    var cod = res.method === 'cod';
+    var msg = 'Hello Ummi Fashion Style, I placed order ' + res.id + ' on your website (' + rs(res.total) + ', ' + (cod ? 'cash on delivery' : 'paid online') + '). Name: ' + d.name + '.';
+    var line = cod ? 'Please keep ' + rs(res.total) + ' ready to pay in cash when the parcel arrives.'
+      : state === 'paid' ? 'We have received your payment of ' + rs(res.total) + '.'
+      : 'We are confirming your payment of ' + rs(res.total) + '. If money left your account, your order is safe.';
+    $('#doneBody').innerHTML = '<div class="done"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><h3>Thank you, ' + esc(d.name.split(' ')[0]) + '!</h3><p>Your order number</p><span class="oid">' + esc(res.id) + '</span>' +
+      '<p>' + line + ' We will call or WhatsApp you on ' + esc(phone10(d.phone)) + ' to confirm delivery.</p>' +
+      '<a class="btn wa" href="' + esc(wa(msg)) + '" target="_blank" rel="noopener">Send order number on WhatsApp</a><button class="btn out" id="doneShop">Continue shopping</button></div>';
+    setStep('done');
+  }
+  function payNow() {
+    if (paying) return;
+    if (!canCheckout()) { setStep('cart'); return; }
+    var d = details(), m = method(), bad = problem(d);
+    if (bad) { showErr(bad[0]); var el = $('#coForm').elements[bad[1]]; if (el) el.focus(); return; }
+    if (!m) { showErr('Please choose how you want to pay.'); return; }
+    showErr('');
+    var items = cart.map(function (l) { return { id: l.id, ci: l.ci, oi: l.oi, n: l.n }; });
+    var key = JSON.stringify([items, d, m]);
+    if (pending && pending.key === key) { busyPay(true); openRazorpay(pending.res, d).catch(function (e) { showErr(e.message); }).then(function () { busyPay(false); }); return; }
+    busyPay(true);
+    post('/api/checkout', { items: items, customer: d, method: m })
+      .then(function (res) {
+        if (res.method === 'cod') { busyPay(false); placed(res, d, 'cod'); return; }
+        pending = { key: key, res: res };
+        return openRazorpay(res, d).then(function () { busyPay(false); });
+      })
+      .catch(function (e) { busyPay(false); showErr(e.message); });
+  }
+  $('#goCo').onclick = function () { if (!canCheckout()) return; showErr(''); drawPay(); setStep('co'); var f = $('#coForm').elements.name; if (f && !f.value) f.focus(); };
+  $('#coBack').onclick = function () { setStep('cart'); };
+  $('#coPay').onclick = payNow;
+  $('#coForm').addEventListener('submit', function (e) { e.preventDefault(); payNow(); });
+  $('#payOpts').addEventListener('change', drawSum);
+  fetch('/api/shop-config', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('no config'); return r.json(); })
+    .then(function (c) { if (c && typeof c === 'object') { CFG = { online: !!c.online, cod: !!c.cod, deliveryFee: Number(c.deliveryFee) || 0, freeAbove: Number(c.freeAbove) || 0 }; applyCfg(); } })
+    .catch(function () {});
 
   /* ---------- contact ---------- */
   function drawMsg() {
