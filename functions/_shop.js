@@ -23,16 +23,22 @@ export async function ensureShopTables(env) {
 }
 
 // payment: pending (online, not paid yet) | paid | failed | cod (cash on delivery, not collected yet)
+//          upi (customer says they paid by UPI; the owner checks the bank app and marks it paid)
 // status:  new | confirmed | shipped | delivered | cancelled
 export const STATUSES = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
 export async function shopSettings(env) {
-  const [cod, fee, free] = await Promise.all([
+  const [cod, fee, free, upi, upiId, upiName, upiQr] = await Promise.all([
     getSetting(env, 'shop_cod'), getSetting(env, 'shop_delivery_fee'), getSetting(env, 'shop_free_above'),
+    getSetting(env, 'shop_upi'), getSetting(env, 'shop_upi_id'), getSetting(env, 'shop_upi_name'), getSetting(env, 'shop_upi_qr'),
   ]);
   return {
     online: !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),
     cod: cod === '1',
+    upi: upi === '1' && !!upiId,
+    upiId: upiId || '',
+    upiName: upiName || 'Ummi Fashion Style',
+    upiQr: upiQr || '',
     deliveryFee: Math.max(0, Math.round(Number(fee) || 0)),
     freeAbove: Math.max(0, Math.round(Number(free) || 0)),
   };
@@ -52,6 +58,9 @@ export function newOrderId() {
   for (const b of crypto.getRandomValues(new Uint8Array(4))) s += ALPHA[b % ALPHA.length];
   return `UM${ymd}-${s}`;
 }
+
+export const UPI_ID_RE = /^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9]{2,64}$/;
+export const UPI_QR_RE = /^\/media\/u\/[A-Za-z0-9_\-.]{1,100}$/;
 
 export async function hmacHex(secret, message) {
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
