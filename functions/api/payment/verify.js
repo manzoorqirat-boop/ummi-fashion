@@ -1,9 +1,9 @@
 import { json, fail, safeEqual } from '../../_lib.js';
-import { ensureShopTables, hmacHex, sameOrigin } from '../../_shop.js';
+import { ensureShopTables, hmacHex, sameOrigin, alertOrder } from '../../_shop.js';
 
 // Public: called by the shop page after Razorpay says the payment went through.
 // The signature proves the payment belongs to our Razorpay order, so nobody can mark an order paid by hand.
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameOrigin(request)) return fail('Bad request', 403);
   if (!env.RAZORPAY_KEY_SECRET) return fail('Online payment is not set up', 503);
   await ensureShopTables(env);
@@ -14,7 +14,8 @@ export async function onRequestPost({ request, env }) {
   if (!row || row.rzp_order_id !== oid) return fail('Order not found', 404);
   if (!safeEqual(await hmacHex(env.RAZORPAY_KEY_SECRET, `${oid}|${pid}`), sig)) return fail('The payment could not be confirmed.', 400);
   if (row.payment !== 'paid') {
-    await env.DB.prepare("UPDATE orders SET payment='paid', rzp_payment_id=?, updated_at=? WHERE id=?").bind(pid, Date.now(), id).run();
+    const r = await env.DB.prepare("UPDATE orders SET payment='paid', rzp_payment_id=?, updated_at=? WHERE id=? AND payment<>'paid'").bind(pid, Date.now(), id).run();
+    if (r.meta.changes === 1 && waitUntil) waitUntil(alertOrder(env, id, new URL(request.url).origin).catch((e) => console.log(String(e))));
   }
   return json({ ok: true, id, total: row.total });
 }

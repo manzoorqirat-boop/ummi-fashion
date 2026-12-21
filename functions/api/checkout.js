@@ -1,5 +1,5 @@
 import { json, fail, clientIp } from '../_lib.js';
-import { ensureShopTables, shopSettings, deliveryFor, newOrderId, createRazorpayOrder, sameOrigin } from '../_shop.js';
+import { ensureShopTables, shopSettings, deliveryFor, newOrderId, createRazorpayOrder, sameOrigin, takeStock, giveBackStock, releaseStaleOrders, alertOrder } from '../_shop.js';
 
 // Public: turns the cart into an order. Prices always come from the database, never from the browser.
 const WINDOW = 15 * 60 * 1000, MAX_PER_IP = 8;
@@ -39,7 +39,7 @@ function cleanCustomer(c) {
   return out;
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!sameOrigin(request)) return fail('Bad request', 403);
   await ensureShopTables(env);
 
@@ -62,14 +62,14 @@ export async function onRequestPost({ request, env }) {
     if (!/^\d{12}$/.test(utr)) return fail('Please enter the 12-digit UPI transaction ID (UTR) from your UPI app.');
   }
 
-  let customer, lines;
+  let customer, lines, byId;
   try {
     customer = cleanCustomer(body.customer);
     const items = body.items;
     if (!Array.isArray(items) || !items.length) throw new Bad('Your cart is empty.');
     if (items.length > 30) throw new Bad('Too many items in one order. Please split it or order on WhatsApp.');
     const { results } = await env.DB.prepare('SELECT id, json FROM products').all();
-    const byId = new Map(results.map((r) => [r.id, JSON.parse(r.json)]));
+    byId = new Map(results.map((r) => [r.id, JSON.parse(r.json)]));
     lines = items.map((it) => {
       const p = it && typeof it.id === 'string' ? byId.get(it.id) : null;
       if (!p) throw new Bad('An item in your cart is no longer available. Please remove it and try again.');
@@ -80,7 +80,8 @@ export async function onRequestPost({ request, env }) {
       if (p.option) { option = Number.isInteger(oi) && p.option.values[oi]; if (!option) throw new Bad(`Please choose the ${p.option.label || 'type'} of ${p.name} again.`); }
       if (!Number.isInteger(n) || n < 1 || n > 20) throw new Bad('Quantity must be from 1 to 20.');
       if (!(p.price > 0)) throw new Bad(`${p.name} has no price yet. Please order it on WhatsApp.`);
-      return { id: p.id, name: p.name, colour: colour[0], option, unit: p.price, n, amount: p.price * n };
+      if (colour[2] === 0) throw new Bad(`${p.name} (${colour[0]}) is sold out. Please remove it from your cart.`);
+      return { id: p.id, name: p.name, colour: colour[0], ci, option, unit: p.price, n, amount: p.price * n };
     });
   } catch (e) { if (e instanceof Bad) return fail(e.message); throw e; }
 
@@ -88,9 +89,13 @@ export async function onRequestPost({ request, env }) {
   const delivery = deliveryFor(settings, subtotal);
   const total = subtotal + delivery;
   if (total > 500000) return fail('This order is too large to pay online. Please order on WhatsApp.');
+  if (method === 'cod' && settings.codMax && total > settings.codMax) return fail(`Cash on delivery is available on orders up to ₹${settings.codMax.toLocaleString('en-IN')}. Please pay online or by UPI, or order on WhatsApp.`);
   // A UPI customer has already paid the amount they saw, so stop if the price changed in between.
   if (method === 'upi' && Number(body.expectedTotal) !== total) return fail(`The total is now ₹${total.toLocaleString('en-IN')}, not the amount you paid. Please message us on WhatsApp with your UPI transaction ID and we will sort it out.`, 409);
   if (method === 'upi' && (await env.DB.prepare("SELECT 1 AS x FROM orders WHERE method='upi' AND rzp_payment_id=?").bind(utr).first())) return fail('This UPI transaction ID was already used for another order. Please check it, or message us on WhatsApp.');
+
+  const stock = await takeStock(env, lines, byId);
+  if (!stock.ok) return fail(stock.message, 409);
 
   let id = newOrderId();
   for (let i = 0; i < 3 && (await env.DB.prepare('SELECT 1 AS x FROM orders WHERE id=?').bind(id).first()); i++) id = newOrderId();
@@ -98,14 +103,21 @@ export async function onRequestPost({ request, env }) {
   let rzp = null;
   if (method === 'online') {
     try { rzp = await createRazorpayOrder(env, { amountPaise: total * 100, receipt: id }); }
-    catch (e) { console.log(String(e)); return fail('Could not start the payment. Please try again, or order on WhatsApp.', 502); }
+    catch (e) { console.log(String(e)); await giveBackStock(env, lines); return fail('Could not start the payment. Please try again, or order on WhatsApp.', 502); }
   }
   const now = Date.now();
-  await env.DB.prepare(`INSERT INTO orders(id,created_at,updated_at,status,payment,method,subtotal,delivery,total,customer,items,rzp_order_id)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
-    .bind(id, now, now, 'new', method === 'online' ? 'pending' : method, method, subtotal, delivery, total,
-      JSON.stringify(customer), JSON.stringify(lines), rzp ? rzp.id : null).run();
+  try {
+    await env.DB.prepare(`INSERT INTO orders(id,created_at,updated_at,status,payment,method,subtotal,delivery,total,customer,items,rzp_order_id)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(id, now, now, 'new', method === 'online' ? 'pending' : method, method, subtotal, delivery, total,
+        JSON.stringify(customer), JSON.stringify(lines), rzp ? rzp.id : null).run();
+  } catch (e) { await giveBackStock(env, lines); throw e; }
   if (utr) await env.DB.prepare('UPDATE orders SET rzp_payment_id=? WHERE id=?').bind(utr, id).run();
+
+  // Tell the owner now for cash on delivery and UPI; online orders are announced once Razorpay confirms payment.
+  const later = (p) => { if (waitUntil) waitUntil(p.catch((e) => console.log(String(e)))); else return p; };
+  if (method !== 'online') later(alertOrder(env, id, new URL(request.url).origin));
+  later(releaseStaleOrders(env));
 
   const out = { id, method, subtotal, delivery, total };
   if (utr) out.utr = utr;

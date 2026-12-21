@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ummi Fashion Style | Pakistani dress material</title>
-<meta name="description" content="Ummi Fashion Style sells premium Pakistani dress material. Browse photos and videos, pick your suit and order on WhatsApp.">
+<title>Ummi Fashion Style | Pakistani suits and dress material online</title>
+<meta name="description" content="Shop premium Pakistani suits and dress material: pashmina, velvet, party wear and lehnga. Order online with home delivery across India, or on WhatsApp.">
 <meta name="theme-color" content="#3a0a30">
 <meta property="og:title" content="Ummi Fashion Style">
-<meta property="og:description" content="Premium Pakistani dress material. Pick your suit and order on WhatsApp.">
+<meta property="og:description" content="Premium Pakistani suits and dress material. Order online with home delivery across India, or on WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ummi.qmsofts.com/img/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preload" href="fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/svg+xml" href="/mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:'Jost';src:url(fonts/jost-latin.woff2) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:'Pinyon Script';src:url(fonts/pinyon-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Jost';src:url(/fonts/jost-latin.woff2) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Pinyon Script';src:url(/fonts/pinyon-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 :root{
   --plum:#3a0a30; --plum2:#570d48; --purple:#9f2089; --pink:#f43397; --pink-d:#d41f7e; --bg:#f6f4f8; --surface:#fff;
   --ink:#2f2a38; --muted:#7a7488; --line:#ebe7f0; --green:#038d63; --wa:#1f9d55; --wa-d:#17803f; --blush:#fbeaf4;
@@ -266,7 +266,16 @@ footer a.ownerlink:hover{color:var(--gold-l)}
 .lbl{font-size:.76rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
 .lbl b{color:var(--ink);letter-spacing:0;text-transform:none;font-size:.92rem}
 .sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.sw button{width:38px;height:38px;border-radius:50%;border:3px solid #fff}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;position:relative}
+.sw button.so::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#7a7488;transform:rotate(45deg)}
+.stk{font-size:.88rem;font-weight:600;color:var(--pink-d);margin-top:6px}
+.stk.out{color:var(--muted)}
+.card .tagx.so{background:#5a5468}
+.ln .so{color:var(--pink-d);font-weight:600;font-size:.84rem}
+.pol{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.86rem;margin-top:6px}
+.pol a{color:inherit}
+.colinks{font-size:.82rem;color:var(--muted);text-align:center}
+.colinks a{color:var(--purple)}
 .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .opts button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font-weight:500;font-size:.92rem}
 .opts button[aria-pressed=true]{border-color:var(--purple);background:var(--blush);color:var(--purple);font-weight:600}
@@ -378,7 +387,7 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 <div class="strip">Order on WhatsApp <b>+91 93100 77460</b></div>
 
 <header class="top" id="hdr"><div class="w hrow">
-  <a class="brand" href="#/" aria-label="Ummi Fashion Style, home"><svg class="wm" viewBox="0 0 4568 1426" aria-hidden="true"><use href="#u-word"/></svg><span class="bt"><span>Fashion</span><span>Style</span></span></a>
+  <a class="brand" href="/" aria-label="Ummi Fashion Style, home"><svg class="wm" viewBox="0 0 4568 1426" aria-hidden="true"><use href="#u-word"/></svg><span class="bt"><span>Fashion</span><span>Style</span></span></a>
   <label class="hsearch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search by fabric, colour or name" aria-label="Search the collection" autocomplete="off"></label>
   <nav class="m" aria-label="Main"><a href="#shop">Shop</a><a href="#reels" id="navReels" hidden>Videos</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav>
   <button class="cartbtn" id="cartBtn" aria-label="Open cart"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1.200 11.200a1.500 1.500 0 0 1-1.500 1.300H7.700a1.500 1.500 0 0 1-1.500-1.300L5 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><i id="cartN" hidden>0</i></button>
@@ -444,13 +453,14 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 </main>
 
 <footer><div class="w row">
-  <img class="lg" src="logo-gold.svg" alt="Ummi Fashion Style" width="260" height="105">
+  <img class="lg" src="/logo-gold.svg" alt="Ummi Fashion Style" width="260" height="105">
   <div>Premium Pakistani dress material<br><a href="https://www.instagram.com/umi_fashion_style" target="_blank" rel="noopener">@umi_fashion_style</a> &middot; WhatsApp +91 93100 77460</div>
+  <nav class="pol" aria-label="Shop policies"><a href="/policy/shipping">Shipping</a><a href="/policy/returns">Returns and refunds</a><a href="/policy/privacy">Privacy</a><a href="/policy/terms">Terms</a><a href="/policy/contact">Contact us</a></nav>
   <small>&copy; <span id="yr">2026</span> Ummi Fashion Style &middot; <a class="ownerlink" href="/admin/" rel="nofollow">Owner login</a></small>
 </div></footer>
 
 <nav class="btm" aria-label="Quick navigation">
-  <a href="#/"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+  <a href="/"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
   <a href="#shop"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/></svg>Shop</a>
   <button id="cartBtn2"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1.200 11.200a1.500 1.500 0 0 1-1.500 1.300H7.700a1.500 1.500 0 0 1-1.500-1.300L5 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg>Cart<i id="cartN2" hidden>0</i></button>
   <a id="btmWa" class="wa-i" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l1.300-4.200A8 8 0 1 1 8.200 19z"/></svg>WhatsApp</a>
@@ -506,6 +516,7 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
     <div class="foot" id="coFoot" hidden>
       <button class="btn wide" id="coPay">Pay</button>
       <button class="btn out wide" id="coBack">Back to cart</button>
+      <p class="colinks">See our <a href="/policy/shipping" target="_blank">delivery</a>, <a href="/policy/returns" target="_blank">returns</a> and <a href="/policy/terms" target="_blank">terms</a>.</p>
     </div>
     <div class="lines" id="doneBody" hidden></div>
   </div>
@@ -513,7 +524,7 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 <div class="toast" id="toast" role="status"></div>
 <noscript><p style="padding:24px;text-align:center">Please turn on JavaScript to browse the collection, or message us on WhatsApp: +91 93100 77460.</p></noscript>
 
-<script src="products.js"></script>
+<script src="/products.js"></script>
 <script>
 (function () {
 function boot(LIST) {
@@ -530,13 +541,18 @@ function boot(LIST) {
   function priceHtml(p) { var o = off(p); return '<span class="pnow' + (p.price > 0 ? '' : ' ask') + '">' + pr(p) + '</span>' + (o ? '<span class="pmrp">' + rs(p.mrp) + '</span><span class="off">' + o + '% off</span>' : ''); }
   function rateHtml(p) { return p.rating ? '<b>' + Number(p.rating).toFixed(1) + STAR + '</b>' + (p.reviews ? '<span>(' + Number(p.reviews).toLocaleString('en-IN') + ' reviews)</span>' : '') : ''; }
   function wa(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
-  function pageUrl(id) { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname + '#/p/' + id : '#/p/' + id; }
+  function pageUrl(id) { return location.origin + '/p/' + encodeURIComponent(id); }
+  /* stock: a colour can carry how many are left as a third value; none means no limit */
+  function left(p, ci) { var c = p.colours[ci]; return c && typeof c[2] === 'number' ? c[2] : null; }
+  function soldOut(p) { return p.colours.every(function (c, i) { return left(p, i) === 0; }); }
 
   /* ---------- products (from products.js) ---------- */
   function valid(p) { return p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.cat === 'string' && Array.isArray(p.photos) && p.photos.length; }
+  function absU(u) { return typeof u === 'string' && !/^(\/|https?:)/.test(u) ? '/' + u : u; } /* product pages live at /p/name, so file paths must start at / */
   var P = (LIST || []).filter(valid).map(function (p) {
     p.price = Number(p.price) || 0; p.mrp = Number(p.mrp) || 0;
-    p.videos = Array.isArray(p.videos) ? p.videos : [];
+    p.photos = p.photos.map(absU);
+    p.videos = (Array.isArray(p.videos) ? p.videos : []).map(function (v) { return { src: absU(v.src), poster: absU(v.poster), title: v.title }; });
     p.colours = Array.isArray(p.colours) && p.colours.length ? p.colours : [['Standard', '#b9b0c4']];
     p.details = Array.isArray(p.details) ? p.details : [];
     return p;
@@ -549,12 +565,12 @@ function boot(LIST) {
   var first = P[0], withVideo = P.filter(function (p) { return p.videos.length; })[0];
   var BANNERS = [];
   if (first) BANNERS.push({ cls: 'b1', badge: 'Winter collection', h: 'Kashmiri <em>aari</em> work, made to be noticed', p: 'Pure wool suits with hand embroidery.', btn: 'Shop now', go: 'shop', img: first.photos[0], pos: '50% 18%' });
-  if (withVideo) BANNERS.push({ cls: 'b2', badge: 'Watch &amp; shop', h: 'See the embroidery <em>up close</em>', p: 'Watch the ' + esc(withVideo.name) + ' video.', btn: 'Watch now', go: '#/p/' + withVideo.id + '?v=1', img: withVideo.photos[withVideo.photos.length > 2 ? 2 : 0], pos: '50% 30%' });
+  if (withVideo) BANNERS.push({ cls: 'b2', badge: 'Watch &amp; shop', h: 'See the embroidery <em>up close</em>', p: 'Watch the ' + esc(withVideo.name) + ' video.', btn: 'Watch now', go: '/p/' + withVideo.id + '?v=1', img: withVideo.photos[withVideo.photos.length > 2 ? 2 : 0], pos: '50% 30%' });
   BANNERS.push({ cls: 'b3', badge: '3 easy steps', h: 'Pick it. Send it on <em style="color:#fff">WhatsApp</em>.', p: 'We confirm availability and delivery.', btn: 'How to order', go: 'order', ghost: '1' });
   BANNERS.push({ cls: 'b4', badge: 'Instagram', h: 'New arrivals first on <em>Instagram</em>', p: '@umi_fashion_style', btn: 'Follow us', href: 'https://www.instagram.com/umi_fashion_style', ghost: 'U' });
   function drawBanners() {
     $('#banners').innerHTML = BANNERS.map(function (b, i) {
-      var act = b.href ? 'href="' + b.href + '" target="_blank" rel="noopener"' : 'href="' + (b.go.charAt(0) === '#' ? b.go : '#' + b.go) + '"';
+      var act = b.href ? 'href="' + b.href + '" target="_blank" rel="noopener"' : 'href="' + (b.go.charAt(0) === '#' || b.go.charAt(0) === '/' ? b.go : '#' + b.go) + '"';
       return '<div class="bn ' + b.cls + '" role="group" aria-label="Offer ' + (i + 1) + ' of ' + BANNERS.length + '"><div class="tx"><span class="badge">' + b.badge + '</span><h2>' + b.h + '</h2><p>' + b.p + '</p><a class="btn" ' + act + '>' + b.btn + '</a></div>' +
         (b.img ? '<div class="pic" style="background-image:url(\'' + b.img + '\');background-position:' + (b.pos || 'center') + '"></div>' : '') + (b.ghost ? '<span class="ghost" aria-hidden="true">' + b.ghost + '</span>' : '') + '</div>';
     }).join('');
@@ -586,13 +602,13 @@ function boot(LIST) {
     if (list.length === 1) {
       var p1 = list[0], v1 = p1.videos[0];
       $('#reelRow').className = '';
-      $('#reelRow').innerHTML = '<a class="reel1" href="#/p/' + esc(p1.id) + '?v=1" aria-label="Watch video: ' + esc(p1.name) + '"><span class="reel" style="background-image:url(\'' + esc(v1.poster || cover(p1)) + '\')"><span class="pl">' + PLAY + '</span></span><span><span class="eyebrow" style="color:var(--purple)">Video</span><h3>' + esc(p1.name) + '</h3><p>' + esc(v1.title || 'Watch the video') + ' &middot; see the embroidery up close.</p><span class="btn sm">Watch now</span></span></a>';
+      $('#reelRow').innerHTML = '<a class="reel1" href="/p/' + esc(p1.id) + '?v=1" aria-label="Watch video: ' + esc(p1.name) + '"><span class="reel" style="background-image:url(\'' + esc(v1.poster || cover(p1)) + '\')"><span class="pl">' + PLAY + '</span></span><span><span class="eyebrow" style="color:var(--purple)">Video</span><h3>' + esc(p1.name) + '</h3><p>' + esc(v1.title || 'Watch the video') + ' &middot; see the embroidery up close.</p><span class="btn sm">Watch now</span></span></a>';
       return;
     }
     $('#reelRow').className = 'reels';
     $('#reelRow').innerHTML = list.map(function (p) {
       var v = p.videos[0];
-      return '<a class="reel" href="#/p/' + esc(p.id) + '?v=1" style="background-image:url(\'' + esc(v.poster || cover(p)) + '\')" aria-label="Watch video: ' + esc(p.name) + '"><span class="pl">' + PLAY + '</span><span class="cap">' + esc(p.name) + '<small>' + esc(v.title || 'Watch video') + '</small></span></a>';
+      return '<a class="reel" href="/p/' + esc(p.id) + '?v=1" style="background-image:url(\'' + esc(v.poster || cover(p)) + '\')" aria-label="Watch video: ' + esc(p.name) + '"><span class="pl">' + PLAY + '</span><span class="cap">' + esc(p.name) + '<small>' + esc(v.title || 'Watch video') + '</small></span></a>';
     }).join('');
   }
   var SORTS = [['new', 'Newest'], ['low', 'Price: low to high'], ['high', 'Price: high to low']];
@@ -611,11 +627,11 @@ function boot(LIST) {
     $('#filt').classList.toggle('on', cat !== 'All'); $('#filtName').textContent = cat;
     var cards = list.map(function (p) {
       var rt = rateHtml(p), n = p.photos.length;
-      return '<article class="card"><a class="open" href="#/p/' + esc(p.id) + '" aria-label="' + esc(p.name) + ', ' + pr(p) + '"><div class="img"><img alt="' + esc(p.name) + '" loading="lazy" src="' + esc(cover(p)) + '">' + (p.tag ? '<span class="tagx">' + esc(p.tag) + '</span>' : '') +
+      return '<article class="card"><a class="open" href="/p/' + esc(p.id) + '" aria-label="' + esc(p.name) + ', ' + pr(p) + '"><div class="img"><img alt="' + esc(p.name) + '" loading="lazy" src="' + esc(cover(p)) + '">' + (soldOut(p) ? '<span class="tagx so">Sold out</span>' : p.tag ? '<span class="tagx">' + esc(p.tag) + '</span>' : '') +
         '<div class="badges">' + (p.videos.length ? '<span>' + PLAY + 'Video</span>' : '') + (n > 1 ? '<span>' + n + ' photos</span>' : '') + '</div></div>' +
         '<div class="body"><div class="nm">' + esc(p.name) + '</div><div class="pr">' + priceHtml(p) + '</div>' + (p.note ? '<span class="pill">' + esc(p.note) + '</span>' : '') + (rt ? '<div class="rate">' + rt + '</div>' : '') + '</div></a></article>';
     }).join('');
-    if (cat === 'All' && !query.trim() && list.length < 4) cards += '<a class="soon" href="https://www.instagram.com/umi_fashion_style" target="_blank" rel="noopener"><img src="mark.svg" alt=""><h3>New suits arriving</h3><p>See what is next on<br><b style="color:var(--purple)">@umi_fashion_style</b></p></a>';
+    if (cat === 'All' && !query.trim() && list.length < 4) cards += '<a class="soon" href="https://www.instagram.com/umi_fashion_style" target="_blank" rel="noopener"><img src="/mark.svg" alt=""><h3>New suits arriving</h3><p>See what is next on<br><b style="color:var(--purple)">@umi_fashion_style</b></p></a>';
     $('#grid').innerHTML = cards;
     $('#empty').hidden = list.length > 0;
   }
@@ -638,14 +654,15 @@ function boot(LIST) {
   }
   function showProduct(id, wantVideo) {
     var p = byId(id);
-    if (!p) { location.replace('#/'); return; }
+    if (!p) { history.replaceState(null, '', '/'); route(); return; }
     var media = mediaList(p), vIdx = -1; media.forEach(function (m, i) { if (m.t === 'v' && vIdx < 0) vIdx = i; });
-    cur = { p: p, ci: 0, oi: 0, n: 1, idx: 0, media: media };
+    var ci0 = 0; while (ci0 < p.colours.length - 1 && left(p, ci0) === 0) ci0++;
+    cur = { p: p, ci: ci0, oi: 0, n: 1, idx: 0, media: media };
     var tn = '';
     var rel = related(p);
     var photosOnly = media.filter(function (m) { return m.t === 'i'; }).length;
     $('#pdp').innerHTML =
-      '<div class="w"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span><a href="#/" data-crumbcat="' + esc(p.cat) + '">' + esc(p.cat) + '</a><span>/</span><span>' + esc(p.name) + '</span></nav>' +
+      '<div class="w"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/" data-crumbcat="' + esc(p.cat) + '">' + esc(p.cat) + '</a><span>/</span><span>' + esc(p.name) + '</span></nav>' +
       '<div class="pd"><div class="gal"><div class="gth" id="gTh">' + media.map(function (m, i) {
         return '<button data-g="' + i + '" class="' + (m.t === 'v' ? 'vt' : '') + '" aria-label="' + (m.t === 'v' ? 'Video' : 'Photo ' + (i + 1)) + '" aria-pressed="' + (i === 0) + '"><img alt="" src="' + esc(m.t === 'v' ? m.poster : m.src) + '">' + (m.t === 'v' ? '<i>' + PLAY + '</i>' : '') + '</button>';
       }).join('') + '</div>' +
@@ -660,7 +677,7 @@ function boot(LIST) {
       '<div class="pbox">' + priceHtml(p) + (p.price > 0 ? '' : '<span class="pn">price confirmed on WhatsApp</span>') + (p.note ? '<span class="pill">' + esc(p.note) + '</span>' : '') + '</div>' +
       (p.rating ? '<div class="rate">' + rateHtml(p) + '</div>' : '') +
       '<div class="card2">' +
-        '<div><div class="lbl">Colour: <b id="pCol"></b></div><div class="sw" id="pSw"></div></div>' +
+        '<div><div class="lbl">Colour: <b id="pCol"></b></div><div class="sw" id="pSw"></div><div class="stk" id="pStk" hidden></div></div>' +
         (p.option ? '<div><div class="lbl">' + esc(p.option.label || 'Type') + ': <b id="pOptL"></b></div><div class="opts" id="pOpt"></div></div>' : '') +
         '<div><div class="lbl">Quantity</div><div class="qty"><button id="pMinus" aria-label="Fewer">&minus;</button><span id="pQty">1</span><button id="pPlus" aria-label="More">+</button></div></div>' +
         '<div class="cta2"><button class="btn out" id="pAdd">Add to cart</button><a class="btn wa" id="pBuy" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></div>' +
@@ -670,14 +687,14 @@ function boot(LIST) {
       (p.details.length ? '<div class="card2"><h3>Product details</h3><table class="det"><tbody>' + p.details.map(function (d) { return '<tr><th scope="row">' + esc(d[0]) + '</th><td>' + esc(d[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
       (p.desc ? '<div class="card2"><h3>About this suit</h3><p class="desc">' + esc(p.desc) + '</p></div>' : '') +
       (p.videos.length ? '<div class="card2" id="vsec"><h3>Watch the video</h3>' + p.videos.map(function (v) { return '<div class="vwrap"><video controls playsinline muted loop preload="none" poster="' + esc(v.poster || cover(p)) + '" src="' + esc(v.src) + '"></video></div>'; }).join('') + '</div>' : '') +
-      '<div class="card2"><div class="sold"><img src="mark.svg" alt=""><div>Sold by <b>Ummi Fashion Style</b><br>Questions? <a id="pAsk" href="#" target="_blank" rel="noopener" style="color:var(--purple);font-weight:600">Ask on WhatsApp</a></div></div></div>' +
+      '<div class="card2"><div class="sold"><img src="/mark.svg" alt=""><div>Sold by <b>Ummi Fashion Style</b><br>Questions? <a id="pAsk" href="#" target="_blank" rel="noopener" style="color:var(--purple);font-weight:600">Ask on WhatsApp</a></div></div></div>' +
       '</div></div>' +
 
       '<section class="sec" style="padding-top:6px"><div class="head"><h2>' + (rel.length ? 'More to love' : 'More designs soon') + '</h2></div>' +
       (rel.length ? '<div class="grid" id="relGrid"></div>' : '<div class="insta"><div class="hdl">@umi_fashion_style</div><p>New suits are posted on Instagram first.</p><a class="btn" href="https://www.instagram.com/umi_fashion_style" target="_blank" rel="noopener" style="background:#fff;color:var(--plum2)">Visit our Instagram</a></div>') +
       '</section></div>' +
       '<div class="pbar" id="pbar"><div class="pp"><b>' + pr(p) + '</b><small>' + (p.price > 0 ? 'incl. all taxes' : 'on WhatsApp') + '</small></div><button class="btn out" id="pAdd2">Add to cart</button><a class="btn wa" id="pBuy2" href="#" target="_blank" rel="noopener">WhatsApp</a></div>';
-    if (rel.length) $('#relGrid').innerHTML = rel.map(function (x) { return '<article class="card"><a class="open" href="#/p/' + esc(x.id) + '"><div class="img"><img alt="' + esc(x.name) + '" loading="lazy" src="' + esc(cover(x)) + '"></div><div class="body"><div class="nm">' + esc(x.name) + '</div><div class="pr">' + priceHtml(x) + '</div></div></a></article>'; }).join('');
+    if (rel.length) $('#relGrid').innerHTML = rel.map(function (x) { return '<article class="card"><a class="open" href="/p/' + esc(x.id) + '"><div class="img"><img alt="' + esc(x.name) + '" loading="lazy" src="' + esc(cover(x)) + '"></div><div class="body"><div class="nm">' + esc(x.name) + '</div><div class="pr">' + priceHtml(x) + '</div></div></a></article>'; }).join('');
     drawPicker();
     document.title = p.name + ' | Ummi Fashion Style';
     $('#home').hidden = true; $('#pdp').hidden = false; document.body.classList.add('pdp');
@@ -688,15 +705,21 @@ function boot(LIST) {
   function drawPicker() {
     var p = cur.p, c = p.colours[cur.ci];
     $('#pCol').textContent = c[0];
-    $('#pSw').innerHTML = p.colours.map(function (x, i) { return '<button data-ci="' + i + '" aria-label="' + esc(x[0]) + '" aria-pressed="' + (i === cur.ci) + '" style="background:' + esc(x[1]) + ';box-shadow:0 0 0 ' + (i === cur.ci ? '2.5px var(--purple)' : '1.5px var(--line)') + '"></button>'; }).join('');
+    $('#pSw').innerHTML = p.colours.map(function (x, i) { return '<button data-ci="' + i + '"' + (left(p, i) === 0 ? ' class="so"' : '') + ' aria-label="' + esc(x[0]) + (left(p, i) === 0 ? ', sold out' : '') + '" aria-pressed="' + (i === cur.ci) + '" style="background:' + esc(x[1]) + ';box-shadow:0 0 0 ' + (i === cur.ci ? '2.5px var(--purple)' : '1.5px var(--line)') + '"></button>'; }).join('');
     if (p.option) {
       $('#pOptL').textContent = p.option.values[cur.oi];
       $('#pOpt').innerHTML = p.option.values.map(function (v, i) { return '<button data-oi="' + i + '" aria-pressed="' + (i === cur.oi) + '">' + esc(v) + '</button>'; }).join('');
     }
+    var lf = left(p, cur.ci), out = lf === 0;
+    if (lf != null && cur.n > lf) cur.n = Math.max(1, lf);
     $('#pQty').textContent = cur.n;
+    $('#pStk').hidden = !(out || (lf != null && lf <= 5));
+    $('#pStk').className = 'stk' + (out ? ' out' : '');
+    $('#pStk').textContent = out ? 'Sold out in this colour' : 'Only ' + lf + ' left';
+    ['#pAdd', '#pAdd2'].forEach(function (id) { var b = $(id); if (b) { b.disabled = out; b.textContent = out ? 'Sold out' : 'Add to cart'; } });
     var label = p.name + ' (' + c[0] + (p.option ? ', ' + p.option.values[cur.oi] : '') + ')';
     var url = pageUrl(p.id);
-    var buy = wa('Hello Ummi Fashion Style, I would like to order:\n' + label + ' x ' + cur.n + (p.price > 0 ? ' - ' + rs(p.price * cur.n) : ' - please share price') + '\n' + url + '\nPlease confirm availability and delivery.');
+    var buy = out ? wa('Hello Ummi Fashion Style, ' + label + ' shows sold out. Please tell me when it is back.\n' + url) : wa('Hello Ummi Fashion Style, I would like to order:\n' + label + ' x ' + cur.n + (p.price > 0 ? ' - ' + rs(p.price * cur.n) : ' - please share price') + '\n' + url + '\nPlease confirm availability and delivery.');
     $('#pBuy').href = buy; $('#pBuy2').href = buy;
     $('#pAsk').href = wa('Hello Ummi Fashion Style, I am interested in: ' + label + '. Is it available?\n' + url);
   }
@@ -707,8 +730,8 @@ function boot(LIST) {
     if ((b = t.closest('[data-ci]'))) { cur.ci = +b.dataset.ci; drawPicker(); return; }
     if ((b = t.closest('[data-oi]'))) { cur.oi = +b.dataset.oi; drawPicker(); return; }
     if (t.closest('#pMinus')) { cur.n = Math.max(1, cur.n - 1); drawPicker(); return; }
-    if (t.closest('#pPlus')) { cur.n = Math.min(20, cur.n + 1); drawPicker(); return; }
-    if (t.closest('#pAdd') || t.closest('#pAdd2')) { add(cur.p.id, cur.ci, cur.oi, cur.n); toast('Added to your cart'); return; }
+    if (t.closest('#pPlus')) { var lf = left(cur.p, cur.ci); cur.n = Math.min(20, lf == null ? 20 : Math.max(1, lf), cur.n + 1); drawPicker(); return; }
+    if (t.closest('#pAdd') || t.closest('#pAdd2')) { if (left(cur.p, cur.ci) === 0) return; add(cur.p.id, cur.ci, cur.oi, cur.n); toast('Added to your cart'); return; }
     if (t.closest('#gPrev')) { gGo(cur.idx - 1); return; }
     if (t.closest('#gNext')) { gGo(cur.idx + 1); return; }
     if (t.closest('#shareBtn')) { share(); return; }
@@ -754,7 +777,7 @@ function boot(LIST) {
 
   /* ---------- cart ---------- */
   var lastFocus = null;
-  var CFG = { online: false, cod: false, upi: false, upiId: '', upiName: '', upiQr: '', deliveryFee: 0, freeAbove: 0 }; /* from /api/shop-config */
+  var CFG = { online: false, cod: false, upi: false, upiId: '', upiName: '', upiQr: '', deliveryFee: 0, freeAbove: 0, codMax: 0 }; /* from /api/shop-config */
   var step = 'cart', pending = null, paying = false;
   var cart = load(CKEY); if (!Array.isArray(cart)) cart = [];
   function okLine(l) { var p = l && byId(l.id); return p && p.colours[l.ci] && (!p.option || p.option.values[l.oi]); }
@@ -763,7 +786,9 @@ function boot(LIST) {
   function lineName(l) { var p = byId(l.id); return p.name + ' (' + p.colours[l.ci][0] + (p.option ? ', ' + p.option.values[l.oi] : '') + ')'; }
   function add(id, ci, oi, n) {
     var l = cart.filter(function (x) { return x.id === id && x.ci === ci && x.oi === oi; })[0];
-    if (l) l.n = Math.min(20, l.n + n); else cart.push({ id: id, ci: ci, oi: oi, n: n });
+    var lf = left(byId(id), ci), cap = lf == null ? 20 : Math.min(20, lf);
+    if (l) l.n = Math.min(cap, l.n + n); else cart.push({ id: id, ci: ci, oi: oi, n: Math.min(cap, n) });
+    if (lf != null && (l ? l.n : n) >= cap && lf < 20) toast('Only ' + lf + ' left in this colour');
     saveCart(); drawCart();
   }
   function total() { return cart.reduce(function (s, l) { return s + byId(l.id).price * l.n; }, 0); }
@@ -777,6 +802,7 @@ function boot(LIST) {
     $('#lines').innerHTML = cart.map(function (l, i) {
       var p = byId(l.id), c = p.colours[l.ci];
       return '<div class="ln"><img alt="" src="' + esc(cover(p)) + '"><div><h3>' + esc(p.name) + '</h3><small>' + esc(c[0]) + (p.option ? ' &middot; ' + esc(p.option.values[l.oi]) : '') + ' &middot; ' + pr(p) + '</small>' +
+        (function () { var lf = left(p, l.ci); return lf === 0 ? '<div class="so">Sold out, please remove</div>' : lf != null && l.n > lf ? '<div class="so">Only ' + lf + ' left, please lower the quantity</div>' : ''; })() +
         '<div class="qty"><button data-q="-1" data-i="' + i + '" aria-label="Fewer">&minus;</button><span>' + l.n + '</span><button data-q="1" data-i="' + i + '" aria-label="More">+</button></div></div>' +
         '<div><div class="p">' + (p.price > 0 ? rs(p.price * l.n) : 'Ask') + '</div><button class="rm" data-rm="' + i + '">Remove</button></div></div>';
     }).join('');
@@ -811,7 +837,8 @@ function boot(LIST) {
     'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
   $('#coState').innerHTML = '<option value="">Choose your state</option>' + STATES.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
   function anyPay() { return CFG.online || CFG.cod || CFG.upi; }
-  function canCheckout() { return anyPay() && cart.length > 0 && !unpriced(); }
+  function overStock() { return cart.some(function (l) { var lf = left(byId(l.id), l.ci); return lf != null && l.n > lf; }); }
+  function canCheckout() { return anyPay() && cart.length > 0 && !unpriced() && !overStock(); }
   function deliveryFee(sub) { return !CFG.deliveryFee || (CFG.freeAbove && sub >= CFG.freeAbove) ? 0 : CFG.deliveryFee; }
   function perkText() {
     if (CFG.online) return 'Pay securely online with UPI, cards or netbanking' + (CFG.cod ? ', or cash on delivery' : '') + '. We confirm delivery with you on WhatsApp.';
@@ -844,9 +871,11 @@ function boot(LIST) {
     var opts = [], m = method();
     if (CFG.online) opts.push(['online', 'Pay online', 'UPI, cards, netbanking or wallets, secured by Razorpay']);
     if (CFG.upi) opts.push(['upi', 'Pay by UPI', 'Google Pay, PhonePe, Paytm or any UPI app. We check the payment, then send your order']);
-    if (CFG.cod) opts.push(['cod', 'Cash on delivery', 'Pay in cash when the parcel arrives']);
-    if (!opts.some(function (o) { return o[0] === m; })) m = opts.length ? opts[0][0] : '';
-    $('#payOpts').innerHTML = opts.map(function (o) { return '<label><input type="radio" name="pm" value="' + o[0] + '"' + (o[0] === m ? ' checked' : '') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></label>'; }).join('');
+    var codOk = !CFG.codMax || total() + deliveryFee(total()) <= CFG.codMax;
+    if (CFG.cod && codOk) opts.push(['cod', 'Cash on delivery', 'Pay in cash when the parcel arrives']);
+    if (CFG.cod && !codOk) opts.push(['', 'Cash on delivery', 'Available on orders up to ' + rs(CFG.codMax) + '. Please choose another way to pay.']);
+    if (!opts.some(function (o) { return o[0] && o[0] === m; })) m = (opts.filter(function (o) { return o[0]; })[0] || [''])[0];
+    $('#payOpts').innerHTML = opts.map(function (o) { return '<label' + (o[0] ? '' : ' style="opacity:.55"') + '><input type="radio" name="pm" value="' + o[0] + '"' + (o[0] ? '' : ' disabled') + (o[0] && o[0] === m ? ' checked' : '') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></label>'; }).join('');
   }
   function drawSum() {
     var sub = total(), del = deliveryFee(sub), n = cart.reduce(function (s, l) { return s + l.n; }, 0);
@@ -968,7 +997,7 @@ function boot(LIST) {
   $('#payOpts').addEventListener('change', drawSum);
   fetch('/api/shop-config', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('no config'); return r.json(); })
-    .then(function (c) { if (c && typeof c === 'object') { CFG = { online: !!c.online, cod: !!c.cod, upi: !!(c.upi && c.upiId), upiId: String(c.upiId || ''), upiName: String(c.upiName || ''), upiQr: /^\/media\/u\/[A-Za-z0-9_\-.]+$/.test(c.upiQr || '') ? c.upiQr : '', deliveryFee: Number(c.deliveryFee) || 0, freeAbove: Number(c.freeAbove) || 0 }; applyCfg(); } })
+    .then(function (c) { if (c && typeof c === 'object') { CFG = { online: !!c.online, cod: !!c.cod, upi: !!(c.upi && c.upiId), upiId: String(c.upiId || ''), upiName: String(c.upiName || ''), upiQr: /^\/media\/u\/[A-Za-z0-9_\-.]+$/.test(c.upiQr || '') ? c.upiQr : '', deliveryFee: Number(c.deliveryFee) || 0, freeAbove: Number(c.freeAbove) || 0, codMax: Number(c.codMax) || 0 }; applyCfg(); } })
     .catch(function () {});
 
   /* ---------- contact ---------- */
@@ -998,28 +1027,49 @@ function boot(LIST) {
   function setHH() { document.documentElement.style.setProperty('--hh', $('#hdr').offsetHeight + 'px'); }
   window.addEventListener('resize', setHH);
 
-  /* ---------- router ---------- */
+  /* ---------- router ----------
+     Products have real addresses (/p/name) so Google can find them and shared links show the right product.
+     Old links (/#/p/name) still work and move to the new address. */
   var homeY = 0, wasPdp = false;
   function route() {
-    var h = location.hash || '#/', m = h.match(/^#\/p\/([^?]+)(\?.*)?$/);
+    var h = location.hash, old = h.match(/^#\/p\/([^?]+)(\?.*)?$/);
+    if (old) history.replaceState(null, '', '/p/' + old[1] + (old[2] || ''));
+    else if (h === '#/' || h === '#') history.replaceState(null, '', '/');
+    else if (h && /^\/p\//.test(location.pathname)) history.replaceState(null, '', '/' + h); /* a section link from a product page goes home */
+    h = location.hash;
+    var m = location.pathname.match(/^\/p\/([^\/]+)\/?$/);
     if (!$('#lb').hidden) closeLb();
     if (m) {
       if (!wasPdp) homeY = window.scrollY;
       wasPdp = true; closeCart();
-      showProduct(decodeURIComponent(m[1]), /[?&]v=1/.test(m[2] || ''));
+      showProduct(decodeURIComponent(m[1]), /[?&]v=1/.test(location.search));
       return;
     }
     var coming = wasPdp; wasPdp = false;
     if (cur) { Array.prototype.forEach.call($('#pdp').querySelectorAll('video'), function (v) { v.pause(); }); }
-    $('#pdp').hidden = true; $('#home').hidden = false; document.body.classList.remove('pdp'); document.title = 'Ummi Fashion Style | Pakistani dress material';
+    $('#pdp').hidden = true; $('#home').hidden = false; document.body.classList.remove('pdp'); document.title = 'Ummi Fashion Style | Pakistani suits and dress material online';
     renderGrid(); restartAuto();
-    var id = h.charAt(1) !== '/' ? h.slice(1) : '';
+    var id = h ? h.slice(1) : '';
     var el = id && document.getElementById(id);
     if (el) { requestAnimationFrame(function () { el.scrollIntoView(); }); }
     else if (coming) { requestAnimationFrame(function () { window.scrollTo(0, homeY); }); }
     else window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
+  /* open product and home links inside the page, without reloading it */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download')) return;
+    var href = a.getAttribute('href');
+    if (href === '/' || /^\/p\/[^\/]/.test(href)) {
+      e.preventDefault();
+      if (location.pathname + location.search + location.hash !== href) history.pushState(null, '', href);
+      route();
+    } else if (href.charAt(0) === '#' && href.length > 1 && /^\/p\//.test(location.pathname)) {
+      e.preventDefault(); history.pushState(null, '', '/' + href); route();
+    }
+  });
 
   if (!P.length) { $('#grid').innerHTML = '<p class="empty" style="grid-column:1/-1">Our collection is being updated. Message us on WhatsApp to see what is new.</p>'; }
   drawBanners(); redrawHome(); drawCart(); setHH(); setTimeout(setHH, 300); route();

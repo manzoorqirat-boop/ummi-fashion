@@ -1,13 +1,16 @@
 import { json, fail, setSetting } from '../../_lib.js';
-import { shopSettings, UPI_ID_RE, UPI_QR_RE } from '../../_shop.js';
+import { shopSettings, alertsOn, UPI_ID_RE, UPI_QR_RE } from '../../_shop.js';
 
 // Owner: cash on delivery, direct UPI and the delivery charge. Online payment turns on when the Razorpay keys are set.
-export async function onRequestGet({ env }) { return json(await shopSettings(env)); }
+const withAlerts = async (env) => ({ ...(await shopSettings(env)), alerts: alertsOn(env) });
+export async function onRequestGet({ env }) { return json(await withAlerts(env)); }
 export async function onRequestPut({ request, env }) {
   let b; try { b = await request.json(); } catch (e) { return fail('Bad request'); }
   const fee = Math.round(Number(b.deliveryFee || 0)), free = Math.round(Number(b.freeAbove || 0));
   if (!Number.isFinite(fee) || fee < 0 || fee > 10000) return fail('Delivery charge must be from 0 to 10,000');
   if (!Number.isFinite(free) || free < 0 || free > 1000000) return fail('Free delivery amount must be from 0 to 10,00,000');
+  const codMax = Math.round(Number(b.codMax || 0));
+  if (!Number.isFinite(codMax) || codMax < 0 || codMax > 1000000) return fail('Cash on delivery limit must be from 0 to 10,00,000');
   const upiId = String(b.upiId || '').trim(), upiName = String(b.upiName || '').trim(), upiQr = String(b.upiQr || '');
   if (upiId && !UPI_ID_RE.test(upiId)) return fail('UPI ID should look like yourname@okaxis');
   if (b.upi && !upiId) return fail('Enter your UPI ID to turn on UPI payment');
@@ -20,5 +23,6 @@ export async function onRequestPut({ request, env }) {
   await setSetting(env, 'shop_upi_id', upiId);
   await setSetting(env, 'shop_upi_name', upiName);
   await setSetting(env, 'shop_upi_qr', upiQr);
-  return json(await shopSettings(env));
+  await setSetting(env, 'shop_cod_max', String(codMax));
+  return json(await withAlerts(env));
 }

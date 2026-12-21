@@ -1,10 +1,10 @@
 import { json, fail, safeEqual } from '../../_lib.js';
-import { ensureShopTables, hmacHex } from '../../_shop.js';
+import { ensureShopTables, hmacHex, alertOrder } from '../../_shop.js';
 
 // Razorpay calls this when a payment succeeds or fails, even if the customer closed the page.
 // Set it up in Razorpay: Settings > Webhooks > URL https://<your site>/api/payment/webhook,
 // events order.paid, payment.captured, payment.failed, and the same secret as RAZORPAY_WEBHOOK_SECRET.
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.RAZORPAY_WEBHOOK_SECRET) return fail('Webhook not set up', 503);
   const raw = await request.text();
   if (raw.length > 100000) return fail('Too large', 413);
@@ -24,8 +24,9 @@ export async function onRequestPost({ request, env }) {
     const paid = pay ? pay.amount : ord && ord.amount_paid;
     if (Number(paid) !== row.total * 100) { console.log('Amount mismatch for ' + row.id); return json({ ok: true, ignored: true }); }
     if (row.payment !== 'paid') {
-      await env.DB.prepare("UPDATE orders SET payment='paid', rzp_payment_id=COALESCE(?, rzp_payment_id), updated_at=? WHERE id=?")
+      const r = await env.DB.prepare("UPDATE orders SET payment='paid', rzp_payment_id=COALESCE(?, rzp_payment_id), updated_at=? WHERE id=? AND payment<>'paid'")
         .bind(pay ? pay.id : null, Date.now(), row.id).run();
+      if (r.meta.changes === 1 && waitUntil) waitUntil(alertOrder(env, row.id, new URL(request.url).origin).catch((e) => console.log(String(e))));
     }
   } else if (ev.event === 'payment.failed') {
     await env.DB.prepare("UPDATE orders SET payment='failed', updated_at=? WHERE id=? AND payment='pending'").bind(Date.now(), row.id).run();

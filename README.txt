@@ -69,6 +69,47 @@ ONLINE ORDERS AND PAYMENTS
   Test cards and UPI ids for Test Mode: razorpay.com/docs/payments/payments/test-card-details
   Keys are never stored in this folder. Do not paste them into any file here.
 
+STOCK (SOLD OUT)
+  Owner area > edit a product > Colours: type how many you have in each colour in
+  the "Left" box. Leave it empty for no limit. At 0 that colour shows "Sold out" and
+  cannot be ordered; the product card shows "Sold out" when every colour is at 0.
+  Each order takes from the count. Cancelling an order puts the items back, and
+  online orders not paid within a day are cancelled by themselves so their stock
+  comes back. If an order comes in while you are editing that product, check the
+  count again before you save.
+
+NEW-ORDER ALERTS ON TELEGRAM
+  1. In Telegram, open @BotFather, send /newbot and follow the steps. Copy the token.
+  2. Open your new bot and send it any message (it can only write to you after that).
+  3. Find your chat ID: open @userinfobot in Telegram and send /start; it replies with
+     your ID (a number).
+  4. Cloudflare > Workers & Pages > ummi-fashion > Settings > Variables and Secrets >
+     Production > Add:
+       TELEGRAM_BOT_TOKEN   the token from BotFather   (type: Secret)
+       TELEGRAM_CHAT_ID     your chat ID               (type: Text)
+  5. Deployments > latest > Retry deployment. Then owner area > Orders >
+     "Send a test alert". Cash on delivery and UPI orders alert straight away;
+     online orders alert once Razorpay confirms the payment.
+
+CASH ON DELIVERY AND UPI CHECKS
+  - "Cash on delivery only up to" (Orders page) stops big COD orders. 0 = no limit.
+  - New COD orders have an "Ask to confirm on WhatsApp" button with the message ready.
+  - A UPI order cannot be marked Shipped or Delivered until you tap "UPI received",
+    and an unpaid online order cannot be marked Shipped at all.
+
+POLICY PAGES
+  /policy/shipping, /policy/returns, /policy/privacy, /policy/terms, /policy/contact
+  are linked in the footer and at checkout. Fill in owner area > Orders > "Shop details
+  for your policy pages". Until a detail is filled in, the page shows "to be confirmed".
+  Razorpay asks for these pages before it turns on live payments.
+
+PRODUCT LINKS AND GOOGLE
+  Every product has its own address, e.g. https://ummi.qmsofts.com/p/red-beauty-pheron
+  (old links with #/p/ still work). Shared links show that product's photo and price.
+  /sitemap.xml and /robots.txt are made by the site and follow whichever domain it is on,
+  so nothing needs changing when the shop moves to ummifashion.com.
+  After the move: add the domain in Google Search Console and submit /sitemap.xml.
+
 NOTE ABOUT THE VIDEO
   video/red-beauty-reel.mp4 was made from the five product photos as a placeholder.
   Replace it with a real video of the suit (same file name) when you have one.
