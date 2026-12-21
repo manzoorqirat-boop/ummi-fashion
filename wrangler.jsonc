@@ -1,0 +1,14 @@
+// Cloudflare Worker for the shop at ummifashion.com (Cloudflare account Ummifashion2026).
+// Workers Builds runs `npx wrangler deploy` with this file when main changes.
+// The ummifashion.com and www.ummifashion.com domains are set in the Cloudflare dashboard and stay as they are.
+{
+  "name": "ummi-fashion",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": ".", "binding": "ASSETS" },
+  "d1_databases": [{ "binding": "DB", "database_name": "ummi-db", "database_id": "be8e54a5-5ab3-4335-8215-101338e4ac90" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ummi-media" }],
+  // Keep the Razorpay and Telegram settings added in the Cloudflare dashboard when deploying.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

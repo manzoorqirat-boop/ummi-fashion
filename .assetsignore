@@ -1,0 +1,14 @@
+# Not served to visitors (Worker code, settings and notes)
+.git
+.gitignore
+.assetsignore
+functions
+worker.js
+wrangler.jsonc
+wrangler.toml
+README.txt
+schema.sql
+_routes.json
+node_modules
+.wrangler
+.dev.vars
