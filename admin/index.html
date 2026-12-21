@@ -148,8 +148,20 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
         <div class="l">UPI QR code <span class="hint">optional, a photo or screenshot of your QR from your UPI or bank app</span>
           <div class="qrbox"><img id="sQrImg" alt="Your UPI QR" hidden><label class="btn sm out">Upload QR<input type="file" id="sQrIn" accept="image/*" hidden></label><button class="btn sm red" id="sQrDel" hidden>Remove</button></div></div>
         <p class="hint">Tip: a business UPI ID (from PhonePe Business, Paytm for Business, GPay for Business or your bank) works best. Some UPI apps block payments with a fixed amount to personal UPI IDs.</p>
+        <div class="grid2"><label class="l">Discount for UPI or online payment (%) <span class="hint">0 to 20. Fewer cash on delivery parcels come back.</span><input class="in" id="sPre" type="number" min="0" max="20" inputmode="numeric" placeholder="0"></label>
+        <label class="l">Offer line at the top of the shop <span class="hint">e.g. Eid sale: 10% off with code EID10</span><input class="in" id="sSale" maxlength="90"></label></div>
         <label class="l">Cloudflare Web Analytics token <span class="hint">optional, counts visitors without cookies. Cloudflare &gt; Analytics &amp; Logs &gt; Web Analytics &gt; add ummifashion.com, then copy the token.</span><input class="in" id="sBeacon" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <div><button class="btn sm" id="sSave">Save</button></div>
+      </div>
+      <div class="card sec" style="margin-top:18px"><h3>Coupon codes</h3>
+        <p class="hint">Customers type the code at checkout. Share it on WhatsApp or Instagram.</p>
+        <div class="grid2"><label class="l">Code<input class="in" id="cCode" maxlength="20" placeholder="EID10" autocapitalize="characters"></label>
+        <label class="l">Discount<span style="display:flex;gap:8px"><input class="in" id="cVal" type="number" min="1" inputmode="numeric" placeholder="10"><select class="in" id="cKind" style="width:auto"><option value="percent">% off</option><option value="flat">&#8377; off</option></select></span></label></div>
+        <div class="grid3"><label class="l">Minimum order (&#8377;)<input class="in" id="cMin" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+        <label class="l">Uses allowed <span class="hint">0 = no limit</span><input class="in" id="cMax" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+        <label class="l">Last day <span class="hint">optional</span><input class="in" id="cEnd" type="date"></label></div>
+        <div><button class="btn sm" id="cAdd">Add coupon</button></div>
+        <div id="cList"></div>
       </div>
       <div class="card sec" style="margin-top:18px"><h3>New-order alerts</h3>
         <p class="hint" id="alertState" style="font-size:.9rem"></p>
@@ -439,15 +451,26 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
         '<br>' + h(c.address) + '<br>' + h(c.city) + ', ' + h(c.state) + ' ' + h(c.pincode) + '</div>' +
         (c.note ? '<div class="cn">Customer note: ' + h(c.note) + '</div>' : '') +
         '<ul>' + o.items.map(function (it) { return '<li>' + h(it.name) + ' (' + h(it.colour) + (it.option ? ', ' + h(it.option) : '') + ') &times; ' + it.n + ' &middot; ' + rs(it.amount) + '</li>'; }).join('') + '</ul>' +
-        '<div class="tt"><span>Delivery ' + (o.delivery ? rs(o.delivery) : 'free') + '</span><b>Total ' + rs(o.total) + '</b></div>' +
+        '<div class="tt"><span>Delivery ' + (o.delivery ? rs(o.delivery) : 'free') + (o.discount ? ' &middot; Discount ' + rs(o.discount) + (o.coupon ? ' (' + h(o.coupon) + ')' : '') : '') + '</span><b>Total ' + rs(o.total) + '</b></div>' +
         '<div class="row"><label class="l" style="display:flex;align-items:center;gap:8px">Status <select class="in" data-st="' + i + '">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
         (o.payment === 'cod' && o.status === 'new' ? '<a class="btn sm" target="_blank" rel="noopener" href="' + h('https://wa.me/91' + c.phone + '?text=' + encodeURIComponent('Hello ' + c.name + ', thank you for your order ' + o.id + ' from Ummi Fashion Style (' + rs(o.total) + ', cash on delivery). Please reply YES to confirm, and we will send it.')) + '">Ask to confirm on WhatsApp</a>' : '') +
         (o.payment === 'cod' ? '<button class="btn sm out" data-cash="' + i + '">Cash received</button>' : '') +
         (o.status === 'cancelled' && o.payment === 'paid' && o.method !== 'cod' ? '<span class="bdg failed">Refund due</span><button class="btn sm out" data-refund="' + i + '">Refund sent</button>' : '') +
         (o.payment === 'upi' ? '<button class="btn sm" data-cash="' + i + '">UPI received</button>' : '') + '</div>' +
         (o.payment === 'upi' ? '<div class="cn">Check your UPI or bank app for ' + rs(o.total) + ' with transaction ID ' + h(o.paymentId) + ' before you send this order.</div>' : '') +
-        '<div class="row"><input class="in" style="flex:1;min-width:180px" data-nt="' + i + '" maxlength="500" placeholder="Your note, e.g. courier and tracking number" value="' + h(o.note) + '"><button class="btn sm out" data-ns="' + i + '">Save note</button></div></div>';
+        '<div class="row"><input class="in" style="flex:1;min-width:180px" data-tk="' + i + '" maxlength="200" placeholder="Courier and tracking number (the customer sees this)" value="' + h(o.tracking) + '"><button class="btn sm out" data-ts="' + i + '">Save tracking</button></div>' +
+        '<div class="row">' + waUpdate(o) + '</div>' +
+        '<div class="row"><input class="in" style="flex:1;min-width:180px" data-nt="' + i + '" maxlength="500" placeholder="Private note, only you see it" value="' + h(o.note) + '"><button class="btn sm out" data-ns="' + i + '">Save note</button></div></div>';
     }).join('') : '<div class="empty">' + (v === 'active' ? 'No orders waiting to be sent.' : v === 'unpaid' ? 'No unpaid orders.' : 'No orders yet.') + '</div>';
+  }
+  /* ready-made WhatsApp messages to the customer */
+  function waUpdate(o) {
+    var c = o.customer, track = location.origin + '/track?o=' + encodeURIComponent(o.id), first = String(c.name || '').split(' ')[0];
+    var msgs = [];
+    if (o.status === 'new' || o.status === 'confirmed') msgs.push(['Send "confirmed"', 'Hello ' + first + ', your Ummi Fashion Style order ' + o.id + ' (' + rs(o.total) + ') is confirmed. We will send it soon and share the tracking details. You can check it any time: ' + track]);
+    if (o.status === 'shipped' || o.tracking) msgs.push(['Send "sent"', 'Hello ' + first + ', your Ummi Fashion Style order ' + o.id + ' has been sent' + (o.tracking ? ' (' + o.tracking + ')' : '') + '. Track it here: ' + track]);
+    if (o.status === 'delivered') msgs.push(['Ask for a review', 'Hello ' + first + ', we hope you love your order ' + o.id + ' from Ummi Fashion Style! It would mean a lot if you could share a photo or a few words about it.']);
+    return msgs.map(function (m) { return '<a class="btn sm out" target="_blank" rel="noopener" href="' + h('https://wa.me/91' + c.phone + '?text=' + encodeURIComponent(m[1])) + '">' + h(m[0]) + '</a>'; }).join('');
   }
   function saveOrder(i, body, msg) {
     var o = orders[i]; if (!o) return;
@@ -460,6 +483,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.cash != null) saveOrder(+b.dataset.cash, { markPaid: true }, 'Marked as paid');
     if (b.dataset.refund != null && confirm('Did you send the refund back to the customer (in Razorpay or by UPI)?')) saveOrder(+b.dataset.refund, { markRefunded: true }, 'Marked as refunded');
+    if (b.dataset.ts != null) { var ti = $('#olist').querySelector('[data-tk="' + b.dataset.ts + '"]'); saveOrder(+b.dataset.ts, { tracking: ti ? ti.value : '' }, 'Tracking saved'); }
     if (b.dataset.ns != null) { var inp = $('#olist').querySelector('[data-nt="' + b.dataset.ns + '"]'); saveOrder(+b.dataset.ns, { note: inp ? inp.value : '' }, 'Note saved'); }
   });
   $('#oView').addEventListener('change', loadOrders);
@@ -476,7 +500,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
   $('#sQrDel').onclick = function () { upiQr = ''; drawQr(); toast('QR removed. Tap Save to confirm.'); };
   function loadShop() {
     return api('GET', '/admin/shop-settings').then(function (s) {
-      $('#sCod').checked = !!s.cod; $('#sCodMax').value = s.codMax || ''; $('#sBeacon').value = s.beacon || ''; $('#sFee').value = s.deliveryFee || '';
+      $('#sCod').checked = !!s.cod; $('#sCodMax').value = s.codMax || ''; $('#sBeacon').value = s.beacon || ''; $('#sPre').value = s.prepaidPct || ''; $('#sSale').value = s.sale || ''; $('#sFee').value = s.deliveryFee || '';
       $('#alertState').textContent = s.alerts ? 'On: each new order is sent to your Telegram.' : 'Off. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Cloudflare to get a Telegram message for every new order (see README).';
       $('#aTest').hidden = !s.alerts; $('#sFree').value = s.freeAbove || '';
       $('#sUpi').checked = !!s.upi; $('#sUpiId').value = s.upiId || ''; $('#sUpiName').value = s.upiName || ''; upiQr = s.upiQr || ''; drawQr();
@@ -485,11 +509,30 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
   }
   $('#sSave').onclick = function () {
     busy(true, 'Saving...');
-    api('PUT', '/admin/shop-settings', { cod: $('#sCod').checked, codMax: Number($('#sCodMax').value || 0), beacon: $('#sBeacon').value.trim(), deliveryFee: Number($('#sFee').value || 0), freeAbove: Number($('#sFree').value || 0),
+    api('PUT', '/admin/shop-settings', { cod: $('#sCod').checked, codMax: Number($('#sCodMax').value || 0), beacon: $('#sBeacon').value.trim(), prepaidPct: Number($('#sPre').value || 0), sale: $('#sSale').value.trim(), deliveryFee: Number($('#sFee').value || 0), freeAbove: Number($('#sFree').value || 0),
       upi: $('#sUpi').checked, upiId: $('#sUpiId').value.trim(), upiName: $('#sUpiName').value.trim(), upiQr: upiQr })
       .then(function () { toast('Saved. It is live on the shop.'); return loadShop(); })
       .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
   };
+  function drawCoupons(list) {
+    $('#cList').innerHTML = list.length ? list.map(function (c) {
+      return '<div class="row" style="align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span><b>' + h(c.code) + '</b> &middot; ' + (c.kind === 'percent' ? c.value + '% off' : rs(c.value) + ' off') +
+        (c.minTotal ? ' &middot; over ' + rs(c.minTotal) : '') + ' &middot; used ' + c.uses + (c.maxUses ? ' of ' + c.maxUses : '') + (c.endsAt ? ' &middot; till ' + new Date(c.endsAt).toLocaleDateString('en-IN') : '') + (c.active ? '' : ' &middot; <i>off</i>') + '</span>' +
+        '<span><button class="btn sm out" data-ctog="' + h(c.code) + '" data-on="' + (c.active ? 0 : 1) + '">' + (c.active ? 'Turn off' : 'Turn on') + '</button> <button class="btn sm red" data-cdel="' + h(c.code) + '">Delete</button></span></div>';
+    }).join('') : '<p class="hint">No coupons yet.</p>';
+  }
+  function loadCoupons() { return api('GET', '/admin/coupons').then(drawCoupons).catch(function (er) { toast(er.message); }); }
+  $('#cAdd').onclick = function () {
+    busy(true, 'Saving...');
+    api('POST', '/admin/coupons', { code: $('#cCode').value.trim().toUpperCase(), kind: $('#cKind').value, value: Number($('#cVal').value || 0), minTotal: Number($('#cMin').value || 0), maxUses: Number($('#cMax').value || 0), endsOn: $('#cEnd').value })
+      .then(function () { toast('Coupon added'); ['#cCode', '#cVal', '#cMin', '#cMax', '#cEnd'].forEach(function (x) { $(x).value = ''; }); return loadCoupons(); })
+      .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
+  };
+  $('#cList').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ctog) api('PUT', '/admin/coupons/' + encodeURIComponent(b.dataset.ctog), { active: b.dataset.on === '1' }).then(loadCoupons).catch(function (er) { toast(er.message); });
+    if (b.dataset.cdel && confirm('Delete coupon ' + b.dataset.cdel + '?')) api('DELETE', '/admin/coupons/' + encodeURIComponent(b.dataset.cdel)).then(loadCoupons).catch(function (er) { toast(er.message); });
+  });
   $('#aTest').onclick = function () {
     busy(true, 'Sending...');
     api('POST', '/admin/test-alert', {}).then(function () { toast('Test alert sent. Check Telegram.'); })
@@ -513,7 +556,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
     api('PUT', '/admin/shop-details', b).then(function (d) { drawDetails(d); toast('Saved. Your policy pages are updated.'); })
       .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
   };
-  $('#btnOrders').onclick = function () { if (!$('#editView').hidden && dirty && !confirm('You have unsaved changes. Leave without saving?')) return; showOrders(); loadOrders(); loadShop(); loadDetails(); };
+  $('#btnOrders').onclick = function () { if (!$('#editView').hidden && dirty && !confirm('You have unsaved changes. Leave without saving?')) return; showOrders(); loadOrders(); loadShop(); loadDetails(); loadCoupons(); };
   $('#btnProducts').onclick = function () { showList(); };
 
   /* ---------- change password ---------- */

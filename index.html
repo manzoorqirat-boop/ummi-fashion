@@ -277,6 +277,10 @@ footer a.ownerlink:hover{color:var(--gold-l)}
 .pol{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.86rem;margin-top:6px}
 .pol a{color:inherit}
 .colinks{font-size:.82rem;color:var(--muted);text-align:center}
+.fav{position:absolute;right:10px;top:60px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(0,0,0,.2);color:var(--pink-d);display:flex;align-items:center;justify-content:center}
+.fav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}.fav[aria-pressed=true] svg{fill:currentColor}
+.cpn{display:flex;gap:8px;margin:10px 0}.cpn .in{flex:1;text-transform:uppercase}.cpn .btn{padding:10px 16px}
+.cpnok{font-size:.86rem;color:var(--green);font-weight:600}.sum .off span:last-child{color:var(--green)}
 .colinks a{color:var(--purple)}
 .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .opts button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font-weight:500;font-size:.92rem}
@@ -421,6 +425,11 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
     <p class="empty" id="empty" hidden>Nothing matches that search. Try another word, or ask us on WhatsApp.</p>
   </div></section>
 
+  <section class="sec" id="recent" hidden><div class="w">
+    <div class="head"><h2>Recently viewed</h2></div>
+    <div class="grid" id="recentGrid"></div>
+  </div></section>
+
   <section class="sec" id="order"><div class="w">
     <div class="head"><h2>How to order</h2></div>
     <ol class="steps">
@@ -457,7 +466,7 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
 <footer><div class="w row">
   <img class="lg" src="/logo-gold.svg" alt="Ummi Fashion Style" width="260" height="105">
   <div>Premium Pakistani dress material<br><a href="https://www.instagram.com/umi_fashion_style" target="_blank" rel="noopener">@umi_fashion_style</a> &middot; WhatsApp +91 93100 77460</div>
-  <nav class="pol" aria-label="Shop policies"><a href="/policy/shipping">Shipping</a><a href="/policy/returns">Returns and refunds</a><a href="/policy/privacy">Privacy</a><a href="/policy/terms">Terms</a><a href="/policy/contact">Contact us</a></nav>
+  <nav class="pol" aria-label="Shop policies"><a href="/track">Track your order</a><a href="/policy/shipping">Shipping</a><a href="/policy/returns">Returns and refunds</a><a href="/policy/privacy">Privacy</a><a href="/policy/terms">Terms</a><a href="/policy/contact">Contact us</a></nav>
   <small>&copy; <span id="yr">2026</span> Ummi Fashion Style &middot; <a class="ownerlink" href="/admin/" rel="nofollow">Owner login</a></small>
 </div></footer>
 
@@ -504,6 +513,8 @@ table.det th{width:34%;color:var(--muted);font-weight:500;padding-right:12px}
         <label class="l">Note for us <span>(optional)</span><input class="in" name="note" maxlength="300" placeholder="e.g. stitching size, best time to call"></label>
         <h3>Payment</h3>
         <div class="pay" id="payOpts"></div>
+        <div class="cpn"><input class="in" id="cpIn" maxlength="20" placeholder="Coupon code" autocomplete="off" autocapitalize="characters" aria-label="Coupon code"><button type="button" class="btn out sm" id="cpBtn">Apply</button></div>
+        <div class="cpnok" id="cpMsg" hidden></div>
         <div class="sum" id="coSum"></div>
         <div class="upi" id="upiBox" hidden>
           <div class="amt" id="upiAmt"></div>
@@ -548,6 +559,14 @@ function boot(LIST, BACKUP) {
   /* stock: a colour can carry how many are left as a third value; none means no limit */
   function left(p, ci) { var c = p.colours[ci]; return c && typeof c[2] === 'number' ? c[2] : null; }
   function soldOut(p) { return p.colours.every(function (c, i) { return left(p, i) === 0; }); }
+  /* wishlist and recently viewed, kept on the customer's phone */
+  var SAVED = 'Saved', HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/></svg>';
+  var favs = load('ummi-saved'); if (!Array.isArray(favs)) favs = [];
+  var seen = load('ummi-seen'); if (!Array.isArray(seen)) seen = [];
+  function isFav(id) { return favs.indexOf(id) >= 0; }
+  function toggleFav(id) { if (isFav(id)) favs = favs.filter(function (x) { return x !== id; }); else favs.unshift(id); favs = favs.slice(0, 60); store('ummi-saved', favs); }
+  function noteSeen(id) { seen = [id].concat(seen.filter(function (x) { return x !== id; })).slice(0, 12); store('ummi-seen', seen); }
+  function miniCard(x) { return '<article class="card"><a class="open" href="/p/' + esc(x.id) + '"><div class="img"><img alt="' + esc(x.name) + '" loading="lazy" src="' + esc(cover(x)) + '">' + (soldOut(x) ? '<span class="tagx so">Sold out</span>' : '') + '</div><div class="body"><div class="nm">' + esc(x.name) + '</div><div class="pr">' + priceHtml(x) + '</div></div></a></article>'; }
 
   /* ---------- products (from products.js) ---------- */
   function valid(p) { return p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.cat === 'string' && Array.isArray(p.photos) && p.photos.length; }
@@ -591,12 +610,13 @@ function boot(LIST, BACKUP) {
   /* ---------- home: categories, reels, grid ---------- */
   var cat = 'All', query = '', sort = 'new';
   function renderCats() {
-    var all = ['All'].concat(cats()); if (all.indexOf(cat) < 0) cat = 'All';
-    $('#catsWrap').hidden = cats().length < 2;
+    favs = favs.filter(byId);
+    var all = ['All'].concat(cats()).concat(favs.length ? [SAVED] : []); if (all.indexOf(cat) < 0) cat = 'All';
+    $('#catsWrap').hidden = cats().length < 2 && !favs.length;
     $('#cats').innerHTML = all.map(function (c) {
-      var f = c === 'All' ? P[0] : P.filter(function (p) { return p.cat === c; })[0];
+      var f = c === 'All' ? P[0] : c === SAVED ? byId(favs[0]) : P.filter(function (p) { return p.cat === c; })[0];
       var bg = f ? cover(f) : '';
-      return '<button class="cat" data-cat="' + esc(c) + '" aria-pressed="' + (c === cat) + '"><span class="cc" style="background-image:url(\'' + bg + '\')"></span><span>' + esc(c) + '</span></button>';
+      return '<button class="cat" data-cat="' + esc(c) + '" aria-pressed="' + (c === cat) + '"><span class="cc" style="background-image:url(\'' + bg + '\')"></span><span>' + (c === SAVED ? '&#9829; Saved (' + favs.length + ')' : esc(c)) + '</span></button>';
     }).join('');
   }
   function renderReels() {
@@ -618,7 +638,7 @@ function boot(LIST, BACKUP) {
   function renderGrid() {
     var q = query.trim().toLowerCase();
     var list = P.filter(function (p) {
-      if (cat !== 'All' && p.cat !== cat) return false;
+      if (cat === SAVED) { if (!isFav(p.id)) return false; } else if (cat !== 'All' && p.cat !== cat) return false;
       if (!q) return true;
       return (p.name + ' ' + p.cat + ' ' + (p.desc || '') + ' ' + p.colours.map(function (c) { return c[0]; }).join(' ') + ' ' + p.details.map(function (d) { return d[1]; }).join(' ')).toLowerCase().indexOf(q) >= 0;
     });
@@ -638,7 +658,12 @@ function boot(LIST, BACKUP) {
     $('#grid').innerHTML = cards;
     $('#empty').hidden = list.length > 0;
   }
-  function redrawHome() { renderCats(); renderReels(); renderGrid(); }
+  function renderRecent() {
+    var list = seen.map(byId).filter(Boolean).slice(0, 10);
+    $('#recent').hidden = list.length < 2;
+    $('#recentGrid').innerHTML = list.map(miniCard).join('');
+  }
+  function redrawHome() { renderCats(); renderReels(); renderGrid(); renderRecent(); }
   $('#cats').addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; renderCats(); renderGrid(); $('#shop').scrollIntoView(); });
   $('#filtClear').onclick = function () { cat = 'All'; renderCats(); renderGrid(); };
   $('#sortRow').addEventListener('click', function (e) { var b = e.target.closest('[data-sort]'); if (b) { sort = b.dataset.sort; renderGrid(); } });
@@ -669,7 +694,7 @@ function boot(LIST, BACKUP) {
       '<div class="pd"><div class="gal"><div class="gth" id="gTh">' + media.map(function (m, i) {
         return '<button data-g="' + i + '" class="' + (m.t === 'v' ? 'vt' : '') + '" aria-label="' + (m.t === 'v' ? 'Video' : 'Photo ' + (i + 1)) + '" aria-pressed="' + (i === 0) + '"><img alt="" src="' + esc(m.t === 'v' ? m.poster : m.src) + '">' + (m.t === 'v' ? '<i>' + PLAY + '</i>' : '') + '</button>';
       }).join('') + '</div>' +
-      '<div class="gmain"><button class="share" id="shareBtn" aria-label="Share this product"><svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="19" r="2.500"/><path d="M8.300 10.800l7.400-4.300M8.300 13.200l7.400 4.300"/></svg></button>' +
+      '<div class="gmain"><button class="fav" id="favBtn" aria-label="Save to your list" aria-pressed="' + isFav(p.id) + '">' + HEART + '</button><button class="share" id="shareBtn" aria-label="Share this product"><svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="19" r="2.500"/><path d="M8.300 10.800l7.400-4.300M8.300 13.200l7.400 4.300"/></svg></button>' +
       '<div class="gs" id="gS" tabindex="0" aria-label="Product photos and video">' + media.map(function (m, i) {
         return '<div class="slide">' + (m.t === 'i' ? '<img data-open="' + i + '" alt="' + esc(p.name) + ', photo ' + (i + 1) + '" src="' + esc(m.src) + '"' + (i > 0 ? ' loading="lazy"' : '') + '>' : '<video data-v="1" controls playsinline muted loop preload="metadata" poster="' + esc(m.poster) + '" src="' + esc(m.src) + '"></video>') + '</div>';
       }).join('') + '</div>' +
@@ -697,6 +722,7 @@ function boot(LIST, BACKUP) {
       (rel.length ? '<div class="grid" id="relGrid"></div>' : '<div class="insta"><div class="hdl">@umi_fashion_style</div><p>New suits are posted on Instagram first.</p><a class="btn" href="https://www.instagram.com/umi_fashion_style" target="_blank" rel="noopener" style="background:#fff;color:var(--plum2)">Visit our Instagram</a></div>') +
       '</section></div>' +
       '<div class="pbar" id="pbar"><div class="pp"><b>' + pr(p) + '</b><small>' + (p.price > 0 ? 'incl. all taxes' : 'on WhatsApp') + '</small></div><button class="btn out" id="pAdd2">Add to cart</button><a class="btn wa" id="pBuy2" href="#" target="_blank" rel="noopener">WhatsApp</a></div>';
+    noteSeen(p.id);
     if (rel.length) $('#relGrid').innerHTML = rel.map(function (x) { return '<article class="card"><a class="open" href="/p/' + esc(x.id) + '"><div class="img"><img alt="' + esc(x.name) + '" loading="lazy" src="' + esc(cover(x)) + '"></div><div class="body"><div class="nm">' + esc(x.name) + '</div><div class="pr">' + priceHtml(x) + '</div></div></a></article>'; }).join('');
     drawPicker();
     document.title = p.name + ' | Ummi Fashion Style';
@@ -738,6 +764,7 @@ function boot(LIST, BACKUP) {
     if (t.closest('#gPrev')) { gGo(cur.idx - 1); return; }
     if (t.closest('#gNext')) { gGo(cur.idx + 1); return; }
     if (t.closest('#shareBtn')) { share(); return; }
+    if (t.closest('#favBtn')) { toggleFav(cur.p.id); $('#favBtn').setAttribute('aria-pressed', isFav(cur.p.id)); toast(isFav(cur.p.id) ? 'Saved. Find it under Saved in the collection.' : 'Removed from your saved list'); return; }
     if ((b = t.closest('[data-open]'))) { openLb(+b.dataset.open); return; }
     if ((b = t.closest('[data-crumbcat]'))) { cat = b.dataset.crumbcat; setTimeout(function () { renderCats(); renderGrid(); }, 0); }
   });
@@ -860,7 +887,7 @@ function boot(LIST, BACKUP) {
       $('#st3p').textContent = 'We confirm availability and delivery with you.';
     }
     if ($('#perkPay')) $('#perkPay').textContent = perkText();
-    var bits = [];
+    var bits = CFG.sale ? [esc(CFG.sale)] : [];
     if (CFG.freeAbove && CFG.deliveryFee) bits.push('Free delivery on orders of <b>' + rs(CFG.freeAbove) + '</b> or more');
     else if (!CFG.deliveryFee && anyPay()) bits.push('<b>Free delivery</b> across India');
     if (CFG.cod) bits.push('<b>Cash on delivery</b> available');
@@ -883,20 +910,39 @@ function boot(LIST, BACKUP) {
   function method() { var r = $('#coForm').querySelector('input[name=pm]:checked'); return r ? r.value : ''; }
   function drawPay() {
     var opts = [], m = method();
-    if (CFG.online) opts.push(['online', 'Pay online', 'UPI, cards, netbanking or wallets, secured by Razorpay']);
-    if (CFG.upi) opts.push(['upi', 'Pay by UPI', 'Google Pay, PhonePe, Paytm or any UPI app. We check the payment, then send your order']);
-    var codOk = !CFG.codMax || total() + deliveryFee(total()) <= CFG.codMax;
+    if (CFG.online) opts.push(['online', 'Pay online', 'UPI, cards, netbanking or wallets, secured by Razorpay.' + save]);
+    if (CFG.upi) opts.push(['upi', 'Pay by UPI', 'Google Pay, PhonePe, Paytm or any UPI app. We check the payment, then send your order.' + save]);
+    var codOk = !CFG.codMax || payTotal('cod') <= CFG.codMax, save = CFG.prepaidPct ? ' Save ' + CFG.prepaidPct + '%.' : '';
     if (CFG.cod && codOk) opts.push(['cod', 'Cash on delivery', 'Pay in cash when the parcel arrives']);
     if (CFG.cod && !codOk) opts.push(['', 'Cash on delivery', 'Available on orders up to ' + rs(CFG.codMax) + '. Please choose another way to pay.']);
     if (!opts.some(function (o) { return o[0] && o[0] === m; })) m = (opts.filter(function (o) { return o[0]; })[0] || [''])[0];
     $('#payOpts').innerHTML = opts.map(function (o) { return '<label' + (o[0] ? '' : ' style="opacity:.55"') + '><input type="radio" name="pm" value="' + o[0] + '"' + (o[0] ? '' : ' disabled') + (o[0] && o[0] === m ? ' checked' : '') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></label>'; }).join('');
   }
+  /* coupon and prepaid offer; the server works out the same total again */
+  var cpn = null; /* {code, discount, label, sub} */
+  function cDisc(sub) { return cpn && cpn.sub === sub ? cpn.discount : 0; }
+  function preOff(m, amt) { return CFG.prepaidPct && (m === 'upi' || m === 'online') ? Math.floor(amt * CFG.prepaidPct / 100) : 0; }
+  function payTotal(m) { var sub = total(), c = cDisc(sub); return sub - c - preOff(m, sub - c) + deliveryFee(sub); }
+  function cpMsg(t, bad) { $('#cpMsg').hidden = !t; $('#cpMsg').textContent = t || ''; $('#cpMsg').style.color = bad ? 'var(--red, #b42318)' : ''; }
+  function applyCoupon(code, quiet) {
+    code = String(code || '').trim().toUpperCase(); if (!code) { cpn = null; cpMsg(''); drawSum(); return; }
+    var sub = total();
+    fetch('/api/coupon?code=' + encodeURIComponent(code) + '&subtotal=' + sub).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'That coupon code is not valid.'); return j; }); })
+      .then(function (j) { cpn = { code: j.code, discount: j.discount, label: j.label, sub: sub }; cpMsg('Coupon ' + j.code + ' applied: ' + j.label + ' (' + rs(j.discount) + ' saved)'); drawSum(); })
+      .catch(function (e) { cpn = null; if (!quiet) cpMsg(e.message, true); else cpMsg(''); drawSum(); });
+  }
+  $('#cpBtn').onclick = function () { applyCoupon($('#cpIn').value); };
+  $('#cpIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCoupon($('#cpIn').value); } });
   function drawSum() {
-    var sub = total(), del = deliveryFee(sub), n = cart.reduce(function (s, l) { return s + l.n; }, 0);
-    $('#coSum').innerHTML = '<div><span>Items (' + n + ')</span><span>' + rs(sub) + '</span></div><div><span>Delivery</span><span>' + (del ? rs(del) : 'Free') + '</span></div>' +
+    var sub = total(), del = deliveryFee(sub), n = cart.reduce(function (s, l) { return s + l.n; }, 0), m = method();
+    if (cpn && cpn.sub !== sub) { applyCoupon(cpn.code, true); return; }
+    var c = cDisc(sub), pre = preOff(m, sub - c), tot = sub - c - pre + del;
+    $('#coSum').innerHTML = '<div><span>Items (' + n + ')</span><span>' + rs(sub) + '</span></div>' +
+      (c ? '<div class="off"><span>Coupon ' + esc(cpn.code) + '</span><span>&minus;' + rs(c) + '</span></div>' : '') +
+      (pre ? '<div class="off"><span>' + CFG.prepaidPct + '% off for paying ' + (m === 'upi' ? 'by UPI' : 'online') + '</span><span>&minus;' + rs(pre) + '</span></div>' : '') +
+      '<div><span>Delivery</span><span>' + (del ? rs(del) : 'Free') + '</span></div>' +
       (del && CFG.freeAbove ? '<div><small style="color:var(--muted)">Free delivery on orders of ' + rs(CFG.freeAbove) + ' or more</small></div>' : '') +
-      '<div class="t"><span>Total</span><span>' + rs(sub + del) + '</span></div>';
-    var m = method(), tot = sub + del;
+      '<div class="t"><span>Total</span><span>' + rs(tot) + '</span></div>';
     if (!paying) $('#coPay').textContent = m === 'cod' ? 'Place order · ' + rs(tot) : m === 'upi' ? 'I have paid · Place order' : 'Pay ' + rs(tot);
     $('#upiBox').hidden = m !== 'upi';
     if (m === 'upi') {
@@ -982,7 +1028,7 @@ function boot(LIST, BACKUP) {
       .then(function (state) { busyPay(false); placed(res, d, state); });
   }
   function placed(res, d, state) {
-    pending = null; cart = []; saveCart(); try { sessionStorage.removeItem(FKEY); } catch (e) {}
+    pending = null; cart = []; saveCart(); cpn = null; $('#cpIn').value = ''; cpMsg(''); try { sessionStorage.removeItem(FKEY); } catch (e) {}
     var keep = {}; FIELDS.forEach(function (k) { if (k !== 'note') keep[k] = d[k]; }); store(BKEY, keep); $('#coForm').elements.utr.value = '';
     var cod = res.method === 'cod', upi = res.method === 'upi';
     var msg = 'Hello Ummi Fashion Style, I placed order ' + res.id + ' on your website (' + rs(res.total) + ', ' + (cod ? 'cash on delivery' : upi ? 'paid by UPI, transaction ID ' + res.utr : 'paid online') + '). Name: ' + d.name + '.';
@@ -992,7 +1038,7 @@ function boot(LIST, BACKUP) {
       : 'We are confirming your payment of ' + rs(res.total) + '. If money left your account, your order is safe.';
     $('#doneBody').innerHTML = '<div class="done"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><h3>Thank you, ' + esc(d.name.split(' ')[0]) + '!</h3><p>Your order number</p><span class="oid">' + esc(res.id) + '</span>' +
       '<p>' + line + ' We will call or WhatsApp you on ' + esc(phone10(d.phone)) + ' to confirm delivery.</p>' +
-      '<a class="btn wa" href="' + esc(wa(msg)) + '" target="_blank" rel="noopener">Send order number on WhatsApp</a><button class="btn out" id="doneShop">Continue shopping</button></div>';
+      '<a class="btn out" href="/track?o=' + encodeURIComponent(res.id) + '" target="_blank">Track your order</a><a class="btn wa" href="' + esc(wa(msg)) + '" target="_blank" rel="noopener">Send order number on WhatsApp</a><button class="btn out" id="doneShop">Continue shopping</button></div>';
     setStep('done');
   }
   function payNow() {
@@ -1003,13 +1049,13 @@ function boot(LIST, BACKUP) {
     if (!m) { showErr('Please choose how you want to pay.'); return; }
     showErr('');
     var items = cart.map(function (l) { return { id: l.id, ci: l.ci, oi: l.oi, n: l.n }; });
-    var body = { items: items, customer: d, method: m };
+    var body = { items: items, customer: d, method: m, coupon: cpn && cpn.sub === total() ? cpn.code : '' };
     if (m === 'upi') {
       var utr = ($('#coForm').elements.utr.value || '').replace(/\s+/g, '');
       if (!/^\d{12}$/.test(utr)) { showErr('Please paste the 12-digit UPI transaction ID (UTR) from your UPI app. Pay first if you have not paid yet.'); $('#coForm').elements.utr.focus(); return; }
-      body.utr = utr; body.expectedTotal = total() + deliveryFee(total());
+      body.utr = utr; body.expectedTotal = payTotal('upi');
     }
-    var key = JSON.stringify([items, d, m]);
+    var key = JSON.stringify([items, d, m, body.coupon]);
     if (pending && pending.key === key) { busyPay(true); openRazorpay(pending.res, d).catch(function (e) { showErr(e.message); }).then(function () { busyPay(false); }); return; }
     busyPay(true);
     post('/api/checkout', body)
@@ -1027,7 +1073,7 @@ function boot(LIST, BACKUP) {
   $('#payOpts').addEventListener('change', drawSum);
   fetch('/api/shop-config', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('no config'); return r.json(); })
-    .then(function (c) { if (c && typeof c === 'object') { CFG = { online: !!c.online, cod: !!c.cod, upi: !!(c.upi && c.upiId), upiId: String(c.upiId || ''), upiName: String(c.upiName || ''), upiQr: /^\/media\/u\/[A-Za-z0-9_\-.]+$/.test(c.upiQr || '') ? c.upiQr : '', deliveryFee: Number(c.deliveryFee) || 0, freeAbove: Number(c.freeAbove) || 0, codMax: Number(c.codMax) || 0, beacon: /^[a-f0-9]{32}$/.test(c.beacon || '') ? c.beacon : '' }; applyCfg(); } })
+    .then(function (c) { if (c && typeof c === 'object') { CFG = { online: !!c.online, cod: !!c.cod, upi: !!(c.upi && c.upiId), upiId: String(c.upiId || ''), upiName: String(c.upiName || ''), upiQr: /^\/media\/u\/[A-Za-z0-9_\-.]+$/.test(c.upiQr || '') ? c.upiQr : '', deliveryFee: Number(c.deliveryFee) || 0, freeAbove: Number(c.freeAbove) || 0, codMax: Number(c.codMax) || 0, prepaidPct: Number(c.prepaidPct) || 0, sale: String(c.sale || ''), beacon: /^[a-f0-9]{32}$/.test(c.beacon || '') ? c.beacon : '' }; applyCfg(); } })
     .catch(function () {});
 
   /* ---------- contact ---------- */
@@ -1078,7 +1124,7 @@ function boot(LIST, BACKUP) {
     var coming = wasPdp; wasPdp = false;
     if (cur) { Array.prototype.forEach.call($('#pdp').querySelectorAll('video'), function (v) { v.pause(); }); }
     $('#pdp').hidden = true; $('#home').hidden = false; document.body.classList.remove('pdp'); document.title = 'Ummi Fashion Style | Pakistani suits and dress material online';
-    renderGrid(); restartAuto();
+    redrawHome(); restartAuto();
     var id = h ? h.slice(1) : '';
     var el = id && document.getElementById(id);
     if (el) { requestAnimationFrame(function () { el.scrollIntoView(); }); }

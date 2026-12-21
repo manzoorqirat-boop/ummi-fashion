@@ -7,7 +7,8 @@ export async function onRequestPut({ request, env, params }) {
   const row = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(String(params.id)).first();
   if (!row) return fail('Order not found', 404);
   let b; try { b = await request.json(); } catch (e) { return fail('Bad request'); }
-  let status = row.status, note = row.note || '', payment = row.payment;
+  let status = row.status, note = row.note || '', payment = row.payment, tracking = row.tracking || '';
+  if (b.tracking !== undefined) { if (typeof b.tracking !== 'string' || b.tracking.length > 200) return fail('Tracking is too long (max 200 characters)'); tracking = b.tracking.replace(/\s+/g, ' ').trim(); }
   if (b.status !== undefined) { if (!STATUSES.includes(b.status)) return fail('Unknown status'); status = b.status; }
   if (b.note !== undefined) { if (typeof b.note !== 'string' || b.note.length > 500) return fail('Note is too long (max 500 characters)'); note = b.note.trim(); }
   if (b.markRefunded === true) {
@@ -39,6 +40,6 @@ export async function onRequestPut({ request, env, params }) {
     const st = await takeStock(env, lines, byId);
     if (!st.ok) return fail('Not enough stock to reopen this order. ' + st.message.replace('Please lower the quantity.', '').replace('Please remove it from your cart.', ''), 409);
   }
-  await env.DB.prepare('UPDATE orders SET status=?, note=?, payment=?, updated_at=? WHERE id=?').bind(status, note, payment, Date.now(), row.id).run();
-  return json(rowToOrder({ ...row, status, note, payment, updated_at: Date.now() }));
+  await env.DB.prepare('UPDATE orders SET status=?, note=?, payment=?, tracking=?, updated_at=? WHERE id=?').bind(status, note, payment, tracking, Date.now(), row.id).run();
+  return json(rowToOrder({ ...row, status, note, payment, tracking, updated_at: Date.now() }));
 }
