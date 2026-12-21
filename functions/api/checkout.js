@@ -1,5 +1,5 @@
 import { json, fail, clientIp } from '../_lib.js';
-import { ensureShopTables, shopSettings, deliveryFor, newOrderId, createRazorpayOrder, sameOrigin, takeStock, giveBackStock, releaseStaleOrders, alertOrder } from '../_shop.js';
+import { ensureShopTables, shopSettings, deliveryFor, newOrderId, createRazorpayOrder, sameOrigin, takeStock, giveBackStock, releaseStaleOrders, alertOrder, couponDiscount, useCoupon, unuseCoupon, prepaidOff } from '../_shop.js';
 
 // Public: turns the cart into an order. Prices always come from the database, never from the browser.
 const WINDOW = 15 * 60 * 1000, MAX_PER_IP = 8;
@@ -86,8 +86,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   } catch (e) { if (e instanceof Bad) return fail(e.message); throw e; }
 
   const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+  const cp = await couponDiscount(env, body.coupon, subtotal);
+  if (!cp.ok) return fail(cp.message);
+  const discount = cp.discount + prepaidOff(settings, method, subtotal - cp.discount);
   const delivery = deliveryFor(settings, subtotal);
-  const total = subtotal + delivery;
+  const total = subtotal - discount + delivery;
+  if (total < 1) return fail('This order total is not valid. Please message us on WhatsApp.');
   if (total > 500000) return fail('This order is too large to pay online. Please order on WhatsApp.');
   if (method === 'cod' && settings.codMax && total > settings.codMax) return fail(`Cash on delivery is available on orders up to ₹${settings.codMax.toLocaleString('en-IN')}. Please pay online or by UPI, or order on WhatsApp.`);
   // A UPI customer has already paid the amount they saw, so stop if the price changed in between.
@@ -96,6 +100,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const stock = await takeStock(env, lines, byId);
   if (!stock.ok) return fail(stock.message, 409);
+  if (!(await useCoupon(env, cp.code))) { await giveBackStock(env, lines); return fail('That coupon has just been fully used. Please remove it and try again.', 409); }
+  const undo = async () => { await giveBackStock(env, lines); await unuseCoupon(env, cp.code); };
 
   let id = newOrderId();
   for (let i = 0; i < 3 && (await env.DB.prepare('SELECT 1 AS x FROM orders WHERE id=?').bind(id).first()); i++) id = newOrderId();
@@ -103,15 +109,15 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let rzp = null;
   if (method === 'online') {
     try { rzp = await createRazorpayOrder(env, { amountPaise: total * 100, receipt: id }); }
-    catch (e) { console.log(String(e)); await giveBackStock(env, lines); return fail('Could not start the payment. Please try again, or order on WhatsApp.', 502); }
+    catch (e) { console.log(String(e)); await undo(); return fail('Could not start the payment. Please try again, or order on WhatsApp.', 502); }
   }
   const now = Date.now();
   try {
-    await env.DB.prepare(`INSERT INTO orders(id,created_at,updated_at,status,payment,method,subtotal,delivery,total,customer,items,rzp_order_id)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+    await env.DB.prepare(`INSERT INTO orders(id,created_at,updated_at,status,payment,method,subtotal,delivery,total,customer,items,rzp_order_id,discount,coupon)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
       .bind(id, now, now, 'new', method === 'online' ? 'pending' : method, method, subtotal, delivery, total,
-        JSON.stringify(customer), JSON.stringify(lines), rzp ? rzp.id : null).run();
-  } catch (e) { await giveBackStock(env, lines); throw e; }
+        JSON.stringify(customer), JSON.stringify(lines), rzp ? rzp.id : null, discount, cp.code).run();
+  } catch (e) { await undo(); throw e; }
   if (utr) await env.DB.prepare('UPDATE orders SET rzp_payment_id=? WHERE id=?').bind(utr, id).run();
 
   // Tell the owner now for cash on delivery and UPI; online orders are announced once Razorpay confirms payment.
@@ -119,7 +125,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (method !== 'online') later(alertOrder(env, id, new URL(request.url).origin));
   later(releaseStaleOrders(env));
 
-  const out = { id, method, subtotal, delivery, total };
+  const out = { id, method, subtotal, discount, delivery, total };
   if (utr) out.utr = utr;
   if (rzp) out.razorpay = { key: env.RAZORPAY_KEY_ID, orderId: rzp.id, amount: rzp.amount, currency: rzp.currency };
   return json(out, 201);

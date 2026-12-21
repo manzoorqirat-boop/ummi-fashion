@@ -11,6 +11,10 @@ export async function onRequestPut({ request, env }) {
   if (!Number.isFinite(free) || free < 0 || free > 1000000) return fail('Free delivery amount must be from 0 to 10,00,000');
   const beacon = String(b.beacon || '').trim().toLowerCase();
   if (beacon && !/^[a-f0-9]{32}$/.test(beacon)) return fail('The Web Analytics token should be 32 letters and numbers (from Cloudflare > Web Analytics > your site)');
+  const prepaidPct = Math.round(Number(b.prepaidPct || 0));
+  if (!Number.isFinite(prepaidPct) || prepaidPct < 0 || prepaidPct > 20) return fail('Prepaid discount must be from 0 to 20 percent');
+  const sale = String(b.sale || '').replace(/\s+/g, ' ').trim();
+  if (sale.length > 90) return fail('Offer line is too long (max 90 characters)');
   const codMax = Math.round(Number(b.codMax || 0));
   if (!Number.isFinite(codMax) || codMax < 0 || codMax > 1000000) return fail('Cash on delivery limit must be from 0 to 10,00,000');
   const upiId = String(b.upiId || '').trim(), upiName = String(b.upiName || '').trim(), upiQr = String(b.upiQr || '');
@@ -27,5 +31,7 @@ export async function onRequestPut({ request, env }) {
   await setSetting(env, 'shop_upi_qr', upiQr);
   await setSetting(env, 'shop_cod_max', String(codMax));
   await setSetting(env, 'shop_cf_beacon', beacon);
+  await setSetting(env, 'shop_prepaid_pct', String(prepaidPct));
+  await setSetting(env, 'shop_sale_text', sale);
   return json(await withAlerts(env));
 }

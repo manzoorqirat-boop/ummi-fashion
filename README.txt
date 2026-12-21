@@ -120,6 +120,22 @@ STILL TO CONFIRM WITH THE CLIENT
     handle (umi_fashion_style) still say "umi".
   - Wording of the product description
 
+ORDER TRACKING
+  Customers open /track (link in the footer and on the thank-you screen) and enter their
+  order number and mobile number. They see the status and the "Courier and tracking
+  number" you save on the order in owner area > Orders. The private note stays private.
+  Each order also has ready-made WhatsApp messages: "confirmed", "sent" and a review request.
+
+COUPONS, PREPAID DISCOUNT AND OFFER LINE
+  Owner area > Orders > Coupon codes: add a code (e.g. EID10) as % off or a rupee amount,
+  with an optional minimum order, number of uses and last day. Turn it off or delete it.
+  "Discount for UPI or online payment" gives that % off when a customer pays by UPI or
+  online. "Offer line" shows at the top of the shop, e.g. a festival sale.
+
+SAVED LIST AND RECENTLY VIEWED
+  Customers tap the heart on a product to save it; "Saved" appears with the categories.
+  "Recently viewed" shows on the home page. Both stay on the customer's own phone.
+
 ORDERS: SEARCH, CSV, REFUNDS
   Owner area > Orders: search by order number, phone or name; "Download CSV" saves the
   orders shown as a spreadsheet. "Refund due" lists cancelled orders that were paid
