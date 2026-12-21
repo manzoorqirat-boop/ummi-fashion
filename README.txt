@@ -120,15 +120,6 @@ STILL TO CONFIRM WITH THE CLIENT
     handle (umi_fashion_style) still say "umi".
   - Wording of the product description
 
-RUNNING AS A CLOUDFLARE WORKER (ummifashion.com)
-  The shop also runs as the Worker "ummi-fashion" in the Ummifashion2026 Cloudflare account,
-  with the D1 database ummi-db and the R2 bucket ummi-media. wrangler.jsonc holds those
-  settings, worker.js sends each address to the same code in functions/, and .assetsignore
-  keeps the code and these notes from being served. Workers Builds deploys it when main
-  changes. The domains are set in the Cloudflare dashboard. Variables such as the Razorpay
-  and Telegram keys go in that Worker's Settings > Variables and Secrets.
-  Stock needs no database change: it is saved inside each product.
-
 AUTO-DEPLOY
   This folder is the GitHub repo manzoorqirat-boop/ummi-fashion. Cloudflare Pages
   publishes the site automatically every time a change is pushed to the main branch.
