@@ -132,8 +132,9 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
 
     <section id="ordersView" hidden>
       <div class="bar"><button class="btn sm out" id="btnProducts">&larr; Products</button><h2>Orders</h2>
-        <select class="in" id="oView" style="width:auto" aria-label="Which orders"><option value="active">To send</option><option value="unpaid">Not paid</option><option value="all">All orders</option></select>
+        <select class="in" id="oView" style="width:auto" aria-label="Which orders"><option value="active">To send</option><option value="unpaid">Not paid</option><option value="refund">Refund due</option><option value="all">All orders</option></select>
         <button class="btn sm out" id="oRefresh">Refresh</button></div>
+      <div class="row" style="margin-bottom:12px"><input class="in" id="oQ" type="search" style="flex:1;min-width:180px" placeholder="Search order number, phone or name" aria-label="Search orders"><a class="btn sm out" id="oCsv" href="/api/admin/orders?view=all&amp;format=csv">Download CSV</a></div>
       <div class="olist" id="olist"></div>
       <div class="card sec" style="margin-top:18px"><h3>Payments and delivery</h3>
         <p class="hint" id="onlineState" style="font-size:.9rem"></p>
@@ -147,6 +148,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
         <div class="l">UPI QR code <span class="hint">optional, a photo or screenshot of your QR from your UPI or bank app</span>
           <div class="qrbox"><img id="sQrImg" alt="Your UPI QR" hidden><label class="btn sm out">Upload QR<input type="file" id="sQrIn" accept="image/*" hidden></label><button class="btn sm red" id="sQrDel" hidden>Remove</button></div></div>
         <p class="hint">Tip: a business UPI ID (from PhonePe Business, Paytm for Business, GPay for Business or your bank) works best. Some UPI apps block payments with a fixed amount to personal UPI IDs.</p>
+        <label class="l">Cloudflare Web Analytics token <span class="hint">optional, counts visitors without cookies. Cloudflare &gt; Analytics &amp; Logs &gt; Web Analytics &gt; add ummifashion.com, then copy the token.</span><input class="in" id="sBeacon" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <div><button class="btn sm" id="sSave">Save</button></div>
       </div>
       <div class="card sec" style="margin-top:18px"><h3>New-order alerts</h3>
@@ -187,7 +189,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
       <div class="card sec"><h3>Product details</h3><p class="hint">Shown as a table, e.g. Fabric: Pure wool.</p><div id="dets" class="sec" style="margin:0"></div><div><button class="btn sm out" id="addDet">+ Add row</button></div></div>
       <div class="card sec"><h3>Description</h3><textarea class="in" id="fDesc" maxlength="4000" placeholder="Tell customers about this suit"></textarea></div>
       <div class="card sec"><h3>Customer rating <span class="hint">(only if you have real reviews, otherwise leave empty)</span></h3>
-        <div class="grid2"><label class="l">Rating (1 to 5)<input class="in" id="fRate" type="number" min="1" max="5" step="0.1"></label><label class="l">Number of reviews<input class="in" id="fRev" type="number" min="0"></label></div></div>
+        <p class="hint">Stars typed here are no longer shown on the shop. Only reviews from real buyers should show stars.</p><div class="grid2"><label class="l">Rating (1 to 5)<input class="in" id="fRate" type="number" min="1" max="5" step="0.1"></label><label class="l">Number of reviews<input class="in" id="fRev" type="number" min="0"></label></div></div>
       <div class="card sec" id="dangerBox" hidden><h3>Remove this product</h3><div><button class="btn red sm" id="btnDel">Delete product</button></div></div>
       <div class="stick"><button class="btn out" id="btnCancel">Cancel</button><button class="btn" id="btnSave">Save product</button></div>
     </section>
@@ -416,13 +418,15 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
 
   /* ---------- orders ---------- */
   var orders = [];
-  var PAY = { paid: 'Paid', cod: 'Cash on delivery', upi: 'UPI: check payment', pending: 'Payment not finished', failed: 'Payment failed' };
+  var PAY = { paid: 'Paid', cod: 'Cash on delivery', upi: 'UPI: check payment', pending: 'Payment not finished', failed: 'Payment failed', refunded: 'Refunded' };
   var STATUS = [['new', 'New'], ['confirmed', 'Confirmed'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
   function rs(n) { return '\u20b9' + Number(n || 0).toLocaleString('en-IN'); }
   function when(t) { try { return new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
   function loadOrders() {
     busy(true, 'Loading orders...');
-    return api('GET', '/admin/orders?view=' + encodeURIComponent($('#oView').value)).then(function (l) { orders = l; drawOrders(); })
+    var q = ($('#oQ').value || '').trim();
+    $('#oCsv').href = '/api/admin/orders?format=csv&view=' + encodeURIComponent($('#oView').value) + (q ? '&q=' + encodeURIComponent(q) : '');
+    return api('GET', '/admin/orders?view=' + encodeURIComponent($('#oView').value) + (q ? '&q=' + encodeURIComponent(q) : '')).then(function (l) { orders = l; drawOrders(); })
       .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
   }
   function drawOrders() {
@@ -439,6 +443,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
         '<div class="row"><label class="l" style="display:flex;align-items:center;gap:8px">Status <select class="in" data-st="' + i + '">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
         (o.payment === 'cod' && o.status === 'new' ? '<a class="btn sm" target="_blank" rel="noopener" href="' + h('https://wa.me/91' + c.phone + '?text=' + encodeURIComponent('Hello ' + c.name + ', thank you for your order ' + o.id + ' from Ummi Fashion Style (' + rs(o.total) + ', cash on delivery). Please reply YES to confirm, and we will send it.')) + '">Ask to confirm on WhatsApp</a>' : '') +
         (o.payment === 'cod' ? '<button class="btn sm out" data-cash="' + i + '">Cash received</button>' : '') +
+        (o.status === 'cancelled' && o.payment === 'paid' && o.method !== 'cod' ? '<span class="bdg failed">Refund due</span><button class="btn sm out" data-refund="' + i + '">Refund sent</button>' : '') +
         (o.payment === 'upi' ? '<button class="btn sm" data-cash="' + i + '">UPI received</button>' : '') + '</div>' +
         (o.payment === 'upi' ? '<div class="cn">Check your UPI or bank app for ' + rs(o.total) + ' with transaction ID ' + h(o.paymentId) + ' before you send this order.</div>' : '') +
         '<div class="row"><input class="in" style="flex:1;min-width:180px" data-nt="' + i + '" maxlength="500" placeholder="Your note, e.g. courier and tracking number" value="' + h(o.note) + '"><button class="btn sm out" data-ns="' + i + '">Save note</button></div></div>';
@@ -454,9 +459,11 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
   $('#olist').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.cash != null) saveOrder(+b.dataset.cash, { markPaid: true }, 'Marked as paid');
+    if (b.dataset.refund != null && confirm('Did you send the refund back to the customer (in Razorpay or by UPI)?')) saveOrder(+b.dataset.refund, { markRefunded: true }, 'Marked as refunded');
     if (b.dataset.ns != null) { var inp = $('#olist').querySelector('[data-nt="' + b.dataset.ns + '"]'); saveOrder(+b.dataset.ns, { note: inp ? inp.value : '' }, 'Note saved'); }
   });
   $('#oView').addEventListener('change', loadOrders);
+  var oqT; $('#oQ').addEventListener('input', function () { clearTimeout(oqT); oqT = setTimeout(loadOrders, 400); });
   $('#oRefresh').onclick = loadOrders;
   var upiQr = '';
   function drawQr() { $('#sQrImg').hidden = !upiQr; $('#sQrDel').hidden = !upiQr; if (upiQr) $('#sQrImg').src = upiQr; }
@@ -469,7 +476,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
   $('#sQrDel').onclick = function () { upiQr = ''; drawQr(); toast('QR removed. Tap Save to confirm.'); };
   function loadShop() {
     return api('GET', '/admin/shop-settings').then(function (s) {
-      $('#sCod').checked = !!s.cod; $('#sCodMax').value = s.codMax || ''; $('#sFee').value = s.deliveryFee || '';
+      $('#sCod').checked = !!s.cod; $('#sCodMax').value = s.codMax || ''; $('#sBeacon').value = s.beacon || ''; $('#sFee').value = s.deliveryFee || '';
       $('#alertState').textContent = s.alerts ? 'On: each new order is sent to your Telegram.' : 'Off. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Cloudflare to get a Telegram message for every new order (see README).';
       $('#aTest').hidden = !s.alerts; $('#sFree').value = s.freeAbove || '';
       $('#sUpi').checked = !!s.upi; $('#sUpiId').value = s.upiId || ''; $('#sUpiName').value = s.upiName || ''; upiQr = s.upiQr || ''; drawQr();
@@ -478,7 +485,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
   }
   $('#sSave').onclick = function () {
     busy(true, 'Saving...');
-    api('PUT', '/admin/shop-settings', { cod: $('#sCod').checked, codMax: Number($('#sCodMax').value || 0), deliveryFee: Number($('#sFee').value || 0), freeAbove: Number($('#sFree').value || 0),
+    api('PUT', '/admin/shop-settings', { cod: $('#sCod').checked, codMax: Number($('#sCodMax').value || 0), beacon: $('#sBeacon').value.trim(), deliveryFee: Number($('#sFee').value || 0), freeAbove: Number($('#sFree').value || 0),
       upi: $('#sUpi').checked, upiId: $('#sUpiId').value.trim(), upiName: $('#sUpiName').value.trim(), upiQr: upiQr })
       .then(function () { toast('Saved. It is live on the shop.'); return loadShop(); })
       .catch(function (er) { toast(er.message); }).then(function () { busy(false); });

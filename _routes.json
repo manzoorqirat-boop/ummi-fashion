@@ -1,1 +1,1 @@
-{ "version": 1, "include": ["/api/*", "/media/*", "/p/*", "/policy/*", "/sitemap.xml", "/robots.txt"], "exclude": [] }
+{"version": 1, "include": ["/api/*", "/media/*", "/p/*", "/policy/*", "/sitemap.xml", "/robots.txt", "/manifest.webmanifest"], "exclude": []}

@@ -28,10 +28,10 @@ export async function ensureShopTables(env) {
 export const STATUSES = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
 export async function shopSettings(env) {
-  const [cod, fee, free, upi, upiId, upiName, upiQr, codMax] = await Promise.all([
+  const [cod, fee, free, upi, upiId, upiName, upiQr, codMax, beacon] = await Promise.all([
     getSetting(env, 'shop_cod'), getSetting(env, 'shop_delivery_fee'), getSetting(env, 'shop_free_above'),
     getSetting(env, 'shop_upi'), getSetting(env, 'shop_upi_id'), getSetting(env, 'shop_upi_name'), getSetting(env, 'shop_upi_qr'),
-    getSetting(env, 'shop_cod_max'),
+    getSetting(env, 'shop_cod_max'), getSetting(env, 'shop_cf_beacon'),
   ]);
   return {
     online: !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),
@@ -43,6 +43,7 @@ export async function shopSettings(env) {
     deliveryFee: Math.max(0, Math.round(Number(fee) || 0)),
     freeAbove: Math.max(0, Math.round(Number(free) || 0)),
     codMax: Math.max(0, Math.round(Number(codMax) || 0)), // 0 = no limit on cash on delivery orders
+    beacon: /^[a-f0-9]{32}$/.test(beacon || '') ? beacon : '', // Cloudflare Web Analytics token (public, shown in the page)
   };
 }
 export function deliveryFor(s, subtotal) {

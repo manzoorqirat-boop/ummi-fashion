@@ -9,6 +9,8 @@ export async function onRequestPut({ request, env }) {
   const fee = Math.round(Number(b.deliveryFee || 0)), free = Math.round(Number(b.freeAbove || 0));
   if (!Number.isFinite(fee) || fee < 0 || fee > 10000) return fail('Delivery charge must be from 0 to 10,000');
   if (!Number.isFinite(free) || free < 0 || free > 1000000) return fail('Free delivery amount must be from 0 to 10,00,000');
+  const beacon = String(b.beacon || '').trim().toLowerCase();
+  if (beacon && !/^[a-f0-9]{32}$/.test(beacon)) return fail('The Web Analytics token should be 32 letters and numbers (from Cloudflare > Web Analytics > your site)');
   const codMax = Math.round(Number(b.codMax || 0));
   if (!Number.isFinite(codMax) || codMax < 0 || codMax > 1000000) return fail('Cash on delivery limit must be from 0 to 10,00,000');
   const upiId = String(b.upiId || '').trim(), upiName = String(b.upiName || '').trim(), upiQr = String(b.upiQr || '');
@@ -24,5 +26,6 @@ export async function onRequestPut({ request, env }) {
   await setSetting(env, 'shop_upi_name', upiName);
   await setSetting(env, 'shop_upi_qr', upiQr);
   await setSetting(env, 'shop_cod_max', String(codMax));
+  await setSetting(env, 'shop_cf_beacon', beacon);
   return json(await withAlerts(env));
 }
