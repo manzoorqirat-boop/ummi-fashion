@@ -39,6 +39,10 @@ export async function onRequestGet({ request, env, params }) {
     brand: { '@type': 'Brand', name: 'Ummi Fashion Style' },
     color: colours.map((c) => c[0]).join(', '),
   };
+  try {
+    const rv = await env.DB.prepare("SELECT COUNT(*) AS n, AVG(rating) AS a FROM reviews WHERE product_id=? AND status='approved'").bind(p.id).first();
+    if (rv && rv.n > 0) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(Math.round(rv.a * 10) / 10), reviewCount: String(rv.n) };
+  } catch (e) { /* reviews table not created yet */ }
   if (p.price > 0) ld.offers = { '@type': 'Offer', url: link, priceCurrency: 'INR', price: String(p.price), itemCondition: 'https://schema.org/NewCondition', availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', seller: { '@type': 'Organization', name: 'Ummi Fashion Style' } };
   const ldJson = JSON.stringify(ld).replace(/</g, '\\u003c');
   const setMeta = (value) => ({ element(e) { e.setAttribute('content', value); } });

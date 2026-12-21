@@ -163,6 +163,10 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
         <div><button class="btn sm" id="cAdd">Add coupon</button></div>
         <div id="cList"></div>
       </div>
+      <div class="card sec" style="margin-top:18px"><h3>Customer reviews</h3>
+        <p class="hint">A buyer can review an item once you mark the order delivered. Use "Ask for a review" on a delivered order to send them the link. A review shows on the shop only after you approve it.</p>
+        <div id="rList"></div>
+      </div>
       <div class="card sec" style="margin-top:18px"><h3>New-order alerts</h3>
         <p class="hint" id="alertState" style="font-size:.9rem"></p>
         <div><button class="btn sm out" id="aTest">Send a test alert</button></div>
@@ -469,8 +473,9 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
     var msgs = [];
     if (o.status === 'new' || o.status === 'confirmed') msgs.push(['Send "confirmed"', 'Hello ' + first + ', your Ummi Fashion Style order ' + o.id + ' (' + rs(o.total) + ') is confirmed. We will send it soon and share the tracking details. You can check it any time: ' + track]);
     if (o.status === 'shipped' || o.tracking) msgs.push(['Send "sent"', 'Hello ' + first + ', your Ummi Fashion Style order ' + o.id + ' has been sent' + (o.tracking ? ' (' + o.tracking + ')' : '') + '. Track it here: ' + track]);
-    if (o.status === 'delivered') msgs.push(['Ask for a review', 'Hello ' + first + ', we hope you love your order ' + o.id + ' from Ummi Fashion Style! It would mean a lot if you could share a photo or a few words about it.']);
-    return msgs.map(function (m) { return '<a class="btn sm out" target="_blank" rel="noopener" href="' + h('https://wa.me/91' + c.phone + '?text=' + encodeURIComponent(m[1])) + '">' + h(m[0]) + '</a>'; }).join('');
+    if (o.status === 'delivered') msgs.push(['Ask for a review', 'Hello ' + first + ', we hope you love your order ' + o.id + ' from Ummi Fashion Style! It would mean a lot if you could rate it and share a few words here, it takes a minute: ' + location.origin + '/review?o=' + encodeURIComponent(o.id)]);
+    return msgs.map(function (m) { return '<a class="btn sm out" target="_blank" rel="noopener" href="' + h('https://wa.me/91' + c.phone + '?text=' + encodeURIComponent(m[1])) + '">' + h(m[0]) + '</a>'; }).join('') +
+      '<a class="btn sm out" target="_blank" rel="noopener" href="/api/admin/invoice/' + encodeURIComponent(o.id) + '">Print bill</a>';
   }
   function saveOrder(i, body, msg) {
     var o = orders[i]; if (!o) return;
@@ -533,6 +538,21 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
     if (b.dataset.ctog) api('PUT', '/admin/coupons/' + encodeURIComponent(b.dataset.ctog), { active: b.dataset.on === '1' }).then(loadCoupons).catch(function (er) { toast(er.message); });
     if (b.dataset.cdel && confirm('Delete coupon ' + b.dataset.cdel + '?')) api('DELETE', '/admin/coupons/' + encodeURIComponent(b.dataset.cdel)).then(loadCoupons).catch(function (er) { toast(er.message); });
   });
+  var RST = { pending: 'Waiting', approved: 'On the shop', hidden: 'Hidden' };
+  function drawReviews(list) {
+    $('#rList').innerHTML = list.length ? list.map(function (r) {
+      return '<div style="border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px"><div><span style="color:#e6a700">' + '\u2605\u2605\u2605\u2605\u2605'.slice(0, r.rating) + '<span style="color:#d8d2e0">' + '\u2605\u2605\u2605\u2605\u2605'.slice(0, 5 - r.rating) + '</span></span> <b>' + h(r.productName) + '</b> &middot; ' + h(r.name) + (r.city ? ', ' + h(r.city) : '') + ' &middot; order ' + h(r.order) +
+        ' &middot; <i>' + h(RST[r.status] || r.status) + '</i></div>' + (r.text ? '<div style="font-size:.92rem">' + h(r.text) + '</div>' : '') +
+        '<div class="row">' + (r.status !== 'approved' ? '<button class="btn sm" data-rst="approved" data-rid="' + h(r.id) + '">Show on shop</button>' : '') + (r.status !== 'hidden' ? '<button class="btn sm out" data-rst="hidden" data-rid="' + h(r.id) + '">Hide</button>' : '') +
+        '<button class="btn sm red" data-rdel="' + h(r.id) + '">Delete</button></div></div>';
+    }).join('') : '<p class="hint">No reviews yet.</p>';
+  }
+  function loadReviews() { return api('GET', '/admin/reviews').then(drawReviews).catch(function (er) { toast(er.message); }); }
+  $('#rList').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rst) api('PUT', '/admin/reviews/' + encodeURIComponent(b.dataset.rid), { status: b.dataset.rst }).then(function () { toast(b.dataset.rst === 'approved' ? 'Review is on the shop' : 'Review hidden'); return loadReviews(); }).catch(function (er) { toast(er.message); });
+    if (b.dataset.rdel && confirm('Delete this review for good?')) api('DELETE', '/admin/reviews/' + encodeURIComponent(b.dataset.rdel)).then(loadReviews).catch(function (er) { toast(er.message); });
+  });
   $('#aTest').onclick = function () {
     busy(true, 'Sending...');
     api('POST', '/admin/test-alert', {}).then(function () { toast('Test alert sent. Check Telegram.'); })
@@ -556,7 +576,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
     api('PUT', '/admin/shop-details', b).then(function (d) { drawDetails(d); toast('Saved. Your policy pages are updated.'); })
       .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
   };
-  $('#btnOrders').onclick = function () { if (!$('#editView').hidden && dirty && !confirm('You have unsaved changes. Leave without saving?')) return; showOrders(); loadOrders(); loadShop(); loadDetails(); loadCoupons(); };
+  $('#btnOrders').onclick = function () { if (!$('#editView').hidden && dirty && !confirm('You have unsaved changes. Leave without saving?')) return; showOrders(); loadOrders(); loadShop(); loadDetails(); loadCoupons(); loadReviews(); };
   $('#btnProducts').onclick = function () { showList(); };
 
   /* ---------- change password ---------- */

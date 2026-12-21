@@ -145,6 +145,24 @@ VISITOR COUNTS (optional)
   Cloudflare > Analytics & Logs > Web Analytics > add your site, copy the token, and paste
   it in owner area > Orders > "Cloudflare Web Analytics token". It sets no cookies.
 
+CUSTOMER REVIEWS
+  Only buyers can review: they need their order number and mobile number, and the order must be marked delivered.
+  Each review waits in the owner area (Orders > Customer reviews) until you tap "Show on shop". Hide or delete any time.
+  Stars on the shop and in Google results come only from approved reviews. Star ratings typed on a product are not shown.
+  On a delivered order, "Ask for a review" opens WhatsApp with the review link (/review?o=ORDER).
+
+BILLS
+  "Print bill" on each order opens a printable bill. Print it or save it as a PDF.
+  It shows your GSTIN if you fill it in under Shop details. It is a simple bill, not a full GST tax invoice with HSN codes.
+
+SIZE AND FABRIC GUIDE
+  /guide has general measuring and fabric care advice, linked from each product page and the footer.
+
+FILTERS, DELIVERY TIME AND HINDI
+  The collection has price filters and "In stock only" (shown only when they help).
+  Product pages show the sending and delivery days and the return window from Shop details.
+  The button in the header switches the shop to Hindi. Product names and descriptions stay as you typed them.
+
 NOTE FOR CHANGES
   The ummifashion.com Worker build copies only admin, fonts, img, video, index.html,
   products.js, the .svg files and _headers. Put new pictures in img/, and serve any new
