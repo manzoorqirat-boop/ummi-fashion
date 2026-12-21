@@ -22,6 +22,10 @@ export async function ensureShopTables(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS coupons (code TEXT PRIMARY KEY, kind TEXT NOT NULL, value INTEGER NOT NULL,
       min_total INTEGER NOT NULL DEFAULT 0, max_uses INTEGER NOT NULL DEFAULT 0, uses INTEGER NOT NULL DEFAULT 0,
       ends_at INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, order_id TEXT NOT NULL,
+      name TEXT NOT NULL, city TEXT NOT NULL DEFAULT '', rating INTEGER NOT NULL, text TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL, UNIQUE(order_id, product_id))`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id, status)'),
   ]);
   // Columns added after the shop went live: courier tracking shown to the customer, and coupon discounts.
   const { results } = await env.DB.prepare('PRAGMA table_info(orders)').all();
