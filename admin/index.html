@@ -57,6 +57,8 @@ label.l{display:grid;gap:5px;font-size:.84rem;font-weight:600;color:var(--muted)
 .sec>h3{font-size:1rem;color:var(--plum2)}
 .rowx{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
 .rowx.d{grid-template-columns:1fr 1.6fr auto}
+.rowx.c{grid-template-columns:auto 1fr 92px auto}
+.warn{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:10px 12px;font-size:.9rem}
 .rowx input[type=color]{width:44px;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
 .x{width:34px;height:34px;border-radius:50%;border:0;background:#f0edf5;color:var(--muted);font-size:1.1rem;line-height:1}
 .x:hover{background:#fdecea;color:var(--red)}
@@ -136,6 +138,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
       <div class="card sec" style="margin-top:18px"><h3>Payments and delivery</h3>
         <p class="hint" id="onlineState" style="font-size:.9rem"></p>
         <label class="chk"><input type="checkbox" id="sCod"> Allow cash on delivery</label>
+        <label class="l">Cash on delivery only up to (&#8377;) <span class="hint">0 means no limit. Bigger orders must pay by UPI or online.</span><input class="in" id="sCodMax" type="number" min="0" inputmode="numeric" placeholder="0"></label>
         <div class="grid2"><label class="l">Delivery charge (&#8377;) <span class="hint">0 means free delivery</span><input class="in" id="sFee" type="number" min="0" inputmode="numeric" placeholder="0"></label>
         <label class="l">Free delivery from (&#8377;) <span class="hint">0 means never free</span><input class="in" id="sFree" type="number" min="0" inputmode="numeric" placeholder="0"></label></div>
         <label class="chk"><input type="checkbox" id="sUpi"> Allow payment by UPI <span class="hint">(customer pays your UPI ID, you check it and tap "UPI received")</span></label>
@@ -145,6 +148,16 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
           <div class="qrbox"><img id="sQrImg" alt="Your UPI QR" hidden><label class="btn sm out">Upload QR<input type="file" id="sQrIn" accept="image/*" hidden></label><button class="btn sm red" id="sQrDel" hidden>Remove</button></div></div>
         <p class="hint">Tip: a business UPI ID (from PhonePe Business, Paytm for Business, GPay for Business or your bank) works best. Some UPI apps block payments with a fixed amount to personal UPI IDs.</p>
         <div><button class="btn sm" id="sSave">Save</button></div>
+      </div>
+      <div class="card sec" style="margin-top:18px"><h3>New-order alerts</h3>
+        <p class="hint" id="alertState" style="font-size:.9rem"></p>
+        <div><button class="btn sm out" id="aTest">Send a test alert</button></div>
+      </div>
+      <div class="card sec" style="margin-top:18px"><h3>Shop details for your policy pages</h3>
+        <p class="hint">These fill in your <a href="/policy/shipping" target="_blank">shipping</a>, <a href="/policy/returns" target="_blank">returns</a>, <a href="/policy/privacy" target="_blank">privacy</a>, <a href="/policy/terms" target="_blank">terms</a> and <a href="/policy/contact" target="_blank">contact</a> pages. Razorpay checks these pages before it turns on live payments.</p>
+        <p class="warn" id="dWarn" hidden></p>
+        <div id="dFields" class="sec" style="margin:0"></div>
+        <div><button class="btn sm" id="dSave">Save details</button></div>
       </div>
     </section>
 
@@ -167,7 +180,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
         <div class="media" id="mPhotos"></div></div>
       <div class="card sec"><h3>Videos</h3><p class="hint">MP4 or WebM, up to 40 MB each. A cover picture is taken from the video automatically.</p>
         <div class="media" id="mVideos"></div></div>
-      <div class="card sec"><h3>Colours</h3><div id="cols" class="sec" style="margin:0"></div><div><button class="btn sm out" id="addCol">+ Add colour</button></div></div>
+      <div class="card sec"><h3>Colours</h3><p class="hint">"Left" is how many you have in that colour. Leave it empty for no limit. At 0 the colour shows Sold out. Each order takes from it, and a cancelled order puts it back.</p><div id="cols" class="sec" style="margin:0"></div><div><button class="btn sm out" id="addCol">+ Add colour</button></div></div>
       <div class="card sec"><h3>Choice for the customer <span class="hint">(optional)</span></h3>
         <div class="grid2"><label class="l">Name of the choice<input class="in" id="fOptL" maxlength="20" placeholder="Type"></label>
         <label class="l">Options, separated by commas<input class="in" id="fOptV" placeholder="Unstitched, Stitched"></label></div></div>
@@ -279,10 +292,10 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
 
   function drawCols() {
     $('#cols').innerHTML = draft.colours.map(function (c, i) {
-      return '<div class="rowx"><input type="color" value="' + h(c[1]) + '" data-ch="' + i + '" aria-label="Colour"><input class="in" data-cn="' + i + '" value="' + h(c[0]) + '" maxlength="30" placeholder="Colour name, e.g. Red"><button class="x" data-cx="' + i + '" aria-label="Remove colour"' + (draft.colours.length < 2 ? ' disabled' : '') + '>&times;</button></div>';
+      return '<div class="rowx c"><input type="color" value="' + h(c[1]) + '" data-ch="' + i + '" aria-label="Colour"><input class="in" data-cn="' + i + '" value="' + h(c[0]) + '" maxlength="30" placeholder="Colour name, e.g. Red"><input class="in" data-cq="' + i + '" type="number" min="0" inputmode="numeric" placeholder="Left" aria-label="How many left" value="' + (c[2] == null ? '' : h(c[2])) + '"><button class="x" data-cx="' + i + '" aria-label="Remove colour"' + (draft.colours.length < 2 ? ' disabled' : '') + '>&times;</button></div>';
     }).join('');
   }
-  $('#cols').addEventListener('input', function (e) { var t = e.target; dirty = true; if (t.dataset.ch != null) draft.colours[+t.dataset.ch][1] = t.value; if (t.dataset.cn != null) draft.colours[+t.dataset.cn][0] = t.value; });
+  $('#cols').addEventListener('input', function (e) { var t = e.target; dirty = true; if (t.dataset.ch != null) draft.colours[+t.dataset.ch][1] = t.value; if (t.dataset.cn != null) draft.colours[+t.dataset.cn][0] = t.value; if (t.dataset.cq != null) { var q = t.value.trim(); if (q === '') draft.colours[+t.dataset.cq].length = 2; else draft.colours[+t.dataset.cq][2] = Math.max(0, Math.round(Number(q) || 0)); } });
   $('#cols').addEventListener('click', function (e) { var b = e.target.closest('[data-cx]'); if (b && !b.disabled) { draft.colours.splice(+b.dataset.cx, 1); dirty = true; drawCols(); } });
   $('#addCol').onclick = function () { if (draft.colours.length < 12) { draft.colours.push(['', '#9f2089']); dirty = true; drawCols(); } };
 
@@ -424,6 +437,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
         '<ul>' + o.items.map(function (it) { return '<li>' + h(it.name) + ' (' + h(it.colour) + (it.option ? ', ' + h(it.option) : '') + ') &times; ' + it.n + ' &middot; ' + rs(it.amount) + '</li>'; }).join('') + '</ul>' +
         '<div class="tt"><span>Delivery ' + (o.delivery ? rs(o.delivery) : 'free') + '</span><b>Total ' + rs(o.total) + '</b></div>' +
         '<div class="row"><label class="l" style="display:flex;align-items:center;gap:8px">Status <select class="in" data-st="' + i + '">' + STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
+        (o.payment === 'cod' && o.status === 'new' ? '<a class="btn sm" target="_blank" rel="noopener" href="' + h('https://wa.me/91' + c.phone + '?text=' + encodeURIComponent('Hello ' + c.name + ', thank you for your order ' + o.id + ' from Ummi Fashion Style (' + rs(o.total) + ', cash on delivery). Please reply YES to confirm, and we will send it.')) + '">Ask to confirm on WhatsApp</a>' : '') +
         (o.payment === 'cod' ? '<button class="btn sm out" data-cash="' + i + '">Cash received</button>' : '') +
         (o.payment === 'upi' ? '<button class="btn sm" data-cash="' + i + '">UPI received</button>' : '') + '</div>' +
         (o.payment === 'upi' ? '<div class="cn">Check your UPI or bank app for ' + rs(o.total) + ' with transaction ID ' + h(o.paymentId) + ' before you send this order.</div>' : '') +
@@ -455,19 +469,44 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
   $('#sQrDel').onclick = function () { upiQr = ''; drawQr(); toast('QR removed. Tap Save to confirm.'); };
   function loadShop() {
     return api('GET', '/admin/shop-settings').then(function (s) {
-      $('#sCod').checked = !!s.cod; $('#sFee').value = s.deliveryFee || ''; $('#sFree').value = s.freeAbove || '';
+      $('#sCod').checked = !!s.cod; $('#sCodMax').value = s.codMax || ''; $('#sFee').value = s.deliveryFee || '';
+      $('#alertState').textContent = s.alerts ? 'On: each new order is sent to your Telegram.' : 'Off. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Cloudflare to get a Telegram message for every new order (see README).';
+      $('#aTest').hidden = !s.alerts; $('#sFree').value = s.freeAbove || '';
       $('#sUpi').checked = !!s.upi; $('#sUpiId').value = s.upiId || ''; $('#sUpiName').value = s.upiName || ''; upiQr = s.upiQr || ''; drawQr();
       $('#onlineState').textContent = s.online ? 'Online payment (Razorpay) is on.' : 'Online payment is off. It turns on when the Razorpay keys are added in Cloudflare (see README).';
     }).catch(function (er) { toast(er.message); });
   }
   $('#sSave').onclick = function () {
     busy(true, 'Saving...');
-    api('PUT', '/admin/shop-settings', { cod: $('#sCod').checked, deliveryFee: Number($('#sFee').value || 0), freeAbove: Number($('#sFree').value || 0),
+    api('PUT', '/admin/shop-settings', { cod: $('#sCod').checked, codMax: Number($('#sCodMax').value || 0), deliveryFee: Number($('#sFee').value || 0), freeAbove: Number($('#sFree').value || 0),
       upi: $('#sUpi').checked, upiId: $('#sUpiId').value.trim(), upiName: $('#sUpiName').value.trim(), upiQr: upiQr })
       .then(function () { toast('Saved. It is live on the shop.'); return loadShop(); })
       .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
   };
-  $('#btnOrders').onclick = function () { if (!$('#editView').hidden && dirty && !confirm('You have unsaved changes. Leave without saving?')) return; showOrders(); loadOrders(); loadShop(); };
+  $('#aTest').onclick = function () {
+    busy(true, 'Sending...');
+    api('POST', '/admin/test-alert', {}).then(function () { toast('Test alert sent. Check Telegram.'); })
+      .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
+  };
+  var DFIELDS = [['name', 'Business or seller name', 'As on your bank account or GST'], ['person', 'Contact person', 'Who handles complaints'], ['address', 'Business address', 'Full address with pincode'],
+    ['email', 'Email', ''], ['phone', 'Phone or WhatsApp', ''], ['gstin', 'GSTIN', 'Only if registered'], ['returnDays', 'Days to ask for a return or exchange', 'e.g. 7, or 0 for no returns'],
+    ['returnShipping', 'Who pays for return shipping', 'e.g. We pay for damaged or wrong items, you pay otherwise'], ['refundDays', 'Working days to refund', 'e.g. 5-7'],
+    ['dispatchDays', 'Working days to send an order', 'e.g. 1-2'], ['deliveryDays', 'Days for delivery after sending', 'e.g. 3-7']];
+  $('#dFields').innerHTML = DFIELDS.map(function (f) { return '<label class="l">' + h(f[1]) + (f[2] ? ' <span class="hint">' + h(f[2]) + '</span>' : '') + '<input class="in" data-df="' + f[0] + '"' + (f[0] === 'email' ? ' type="email"' : '') + '></label>'; }).join('');
+  function drawDetails(d) {
+    DFIELDS.forEach(function (f) { $('[data-df="' + f[0] + '"]').value = d[f[0]] || ''; });
+    var miss = DFIELDS.filter(function (f) { return f[0] !== 'gstin' && !String(d[f[0]] || '').trim(); }).map(function (f) { return f[1]; });
+    $('#dWarn').hidden = !miss.length;
+    $('#dWarn').textContent = miss.length ? 'Your policy pages show "to be confirmed" until you fill in: ' + miss.join(', ') + '.' : '';
+  }
+  function loadDetails() { return api('GET', '/admin/shop-details').then(drawDetails).catch(function (er) { toast(er.message); }); }
+  $('#dSave').onclick = function () {
+    var b = {}; DFIELDS.forEach(function (f) { b[f[0]] = $('[data-df="' + f[0] + '"]').value.trim(); });
+    busy(true, 'Saving...');
+    api('PUT', '/admin/shop-details', b).then(function (d) { drawDetails(d); toast('Saved. Your policy pages are updated.'); })
+      .catch(function (er) { toast(er.message); }).then(function () { busy(false); });
+  };
+  $('#btnOrders').onclick = function () { if (!$('#editView').hidden && dirty && !confirm('You have unsaved changes. Leave without saving?')) return; showOrders(); loadOrders(); loadShop(); loadDetails(); };
   $('#btnProducts').onclick = function () { showList(); };
 
   /* ---------- change password ---------- */

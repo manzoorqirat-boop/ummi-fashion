@@ -126,7 +126,12 @@ export function cleanProduct(raw, id) {
   p.colours = cols.map((c) => {
     const name = str(c && c[0], 30, 'Colour name', true), hex = String((c && c[1]) || '');
     if (!/^#[0-9a-fA-F]{6}$/.test(hex)) throw new Invalid('Colour must be a #rrggbb value');
-    return [name, hex.toLowerCase()];
+    // Optional third value: how many are left in this colour. Empty means no limit.
+    const q = c[2];
+    if (q === undefined || q === null || q === '') return [name, hex.toLowerCase()];
+    const n = Number(q);
+    if (!Number.isInteger(n) || n < 0 || n > 100000) throw new Invalid(`Stock for ${name} must be a whole number from 0 to 100000, or empty for no limit`);
+    return [name, hex.toLowerCase(), n];
   });
   if (raw.option && Array.isArray(raw.option.values) && raw.option.values.length) {
     const vals = raw.option.values.map((v) => str(v, 30, 'Option value', true));
