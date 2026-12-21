@@ -120,6 +120,21 @@ STILL TO CONFIRM WITH THE CLIENT
     handle (umi_fashion_style) still say "umi".
   - Wording of the product description
 
+ORDERS: SEARCH, CSV, REFUNDS
+  Owner area > Orders: search by order number, phone or name; "Download CSV" saves the
+  orders shown as a spreadsheet. "Refund due" lists cancelled orders that were paid
+  online or by UPI; after you send the money back, tap "Refund sent".
+
+VISITOR COUNTS (optional)
+  Cloudflare > Analytics & Logs > Web Analytics > add your site, copy the token, and paste
+  it in owner area > Orders > "Cloudflare Web Analytics token". It sets no cookies.
+
+NOTE FOR CHANGES
+  The ummifashion.com Worker build copies only admin, fonts, img, video, index.html,
+  products.js, the .svg files and _headers. Put new pictures in img/, and serve any new
+  page or file from functions/ (like /policy/ and /manifest.webmanifest), or add it to
+  the build command in Cloudflare.
+
 AUTO-DEPLOY
   This folder is the GitHub repo manzoorqirat-boop/ummi-fashion. Cloudflare Pages
   publishes the site automatically every time a change is pushed to the main branch.

@@ -1,13 +1,14 @@
 import { json, fail, checkCredentials, createSession, cookieHeader, SESSION_MAX_AGE, clientIp } from '../_lib.js';
-const WINDOW = 15 * 60 * 1000, MAX_PER_IP = 6, MAX_TOTAL = 40;
+// Only wrong tries from the same device count, so strangers can't lock the owner out.
+const WINDOW = 15 * 60 * 1000, MAX_PER_IP = 6;
 
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get('origin');
   if (origin && new URL(origin).host !== new URL(request.url).host) return fail('Bad request', 403);
   const ip = clientIp(request), since = Date.now() - WINDOW;
   await env.DB.prepare('DELETE FROM login_attempts WHERE ts<?').bind(since).run();
-  const a = await env.DB.prepare('SELECT SUM(ip=?) AS mine, COUNT(*) AS total FROM login_attempts WHERE ts>=?').bind(ip, since).first();
-  if ((a.mine || 0) >= MAX_PER_IP || (a.total || 0) >= MAX_TOTAL) return fail('Too many attempts. Please wait 15 minutes and try again.', 429);
+  const a = await env.DB.prepare('SELECT COUNT(*) AS mine FROM login_attempts WHERE ip=? AND ts>=?').bind(ip, since).first();
+  if ((a.mine || 0) >= MAX_PER_IP) return fail('Too many attempts. Please wait 15 minutes and try again.', 429);
   let body; try { body = await request.json(); } catch (e) { return fail('Bad request'); }
   if (typeof body.password !== 'string' || body.password.length > 200) return fail('Bad request');
   if (!(await checkCredentials(env, body.username, body.password))) {

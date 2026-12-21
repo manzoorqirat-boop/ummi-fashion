@@ -106,7 +106,8 @@ ${s.cod ? `<h2>Cash on delivery</h2><p>Cash on delivery is available${s.codMax ?
 <h2>Who we share it with</h2>
 <p>The courier gets your name, phone number and address to deliver your parcel. Razorpay gets what it needs to take an online payment. We do not sell your details or use them for advertising.</p>
 <h2>On your phone</h2>
-<p>Your cart and checkout form are saved in your own browser so they are not lost. We do not use advertising or tracking cookies.</p>
+<p>Your cart, checkout form and delivery details are saved in your own browser so you don't have to type them again. We do not use advertising or tracking cookies. If the shop counts visits, it uses Cloudflare Web Analytics, which sets no cookies.</p>
+<p>When you type your pincode at checkout, we look up your city and state with India Post's public pincode service.</p>
 <h2>How long we keep it</h2>
 <p>We keep order details for as long as we need them for your order, returns and our accounts.</p>
 <h2>Your choices</h2>

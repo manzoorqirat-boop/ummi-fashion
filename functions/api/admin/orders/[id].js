@@ -10,6 +10,10 @@ export async function onRequestPut({ request, env, params }) {
   let status = row.status, note = row.note || '', payment = row.payment;
   if (b.status !== undefined) { if (!STATUSES.includes(b.status)) return fail('Unknown status'); status = b.status; }
   if (b.note !== undefined) { if (typeof b.note !== 'string' || b.note.length > 500) return fail('Note is too long (max 500 characters)'); note = b.note.trim(); }
+  if (b.markRefunded === true) {
+    if (status !== 'cancelled' || row.payment !== 'paid') return fail('Only a cancelled order that was paid can be marked as refunded');
+    payment = 'refunded';
+  }
   if (b.cashReceived === true || b.markPaid === true) {
     if (row.payment !== 'cod' && row.payment !== 'upi') return fail('Only cash on delivery and UPI orders can be marked as paid here');
     payment = 'paid';
