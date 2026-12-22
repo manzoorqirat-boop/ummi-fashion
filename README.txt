@@ -163,6 +163,12 @@ FILTERS, DELIVERY TIME AND HINDI
   Product pages show the sending and delivery days and the return window from Shop details.
   The button in the header switches the shop to Hindi. Product names and descriptions stay as you typed them.
 
+SOCIAL LINKS
+  Owner area > Orders > shop settings > "Social links on the shop": paste your Instagram,
+  Facebook or YouTube profile link, or type @yourname, then Save. A blank box hides that
+  link everywhere on the shop and on the contact page. Until Instagram is saved once, the
+  shop keeps the old link (instagram.com/umi_fashion_style).
+
 NOTE FOR CHANGES
   The ummifashion.com Worker build copies only admin, fonts, img, video, index.html,
   products.js, the .svg files and _headers. Put new pictures in img/, and serve any new

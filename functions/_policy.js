@@ -1,6 +1,6 @@
 // Shop details (set in the owner area) and the policy pages built from them.
 import { getSetting, setSetting } from './_lib.js';
-import { shopSettings } from './_shop.js';
+import { shopSettings, socialName } from './_shop.js';
 
 export const DETAILS = [
   // key, label, max length
@@ -53,7 +53,8 @@ export const PAGES = {
   contact: 'Contact us',
 };
 
-function contactLines(d) {
+function contactLines(d, s) {
+  const link = (u) => `<a href="${esc(u)}" rel="noopener">${esc(socialName(u))}</a>`;
   return `<ul class="facts">
     <li><b>Shop</b>Ummi Fashion Style</li>
     <li><b>Seller</b>${v(d.name)}</li>
@@ -62,7 +63,9 @@ function contactLines(d) {
     <li><b>Phone and WhatsApp</b>${v(d.phone)}</li>
     <li><b>Email</b>${d.email ? `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : TBC}</li>
     ${d.gstin ? `<li><b>GSTIN</b>${esc(d.gstin)}</li>` : ''}
-    <li><b>Instagram</b><a href="https://www.instagram.com/umi_fashion_style" rel="noopener">@umi_fashion_style</a></li>
+    ${s.instagram ? `<li><b>Instagram</b>${link(s.instagram)}</li>` : ''}
+    ${s.facebook ? `<li><b>Facebook</b>${link(s.facebook)}</li>` : ''}
+    ${s.youtube ? `<li><b>YouTube</b>${link(s.youtube)}</li>` : ''}
   </ul>`;
 }
 
@@ -130,7 +133,7 @@ ${s.cod ? `<h2>Cash on delivery</h2><p>Cash on delivery is available${s.codMax ?
 <p>These terms are governed by the laws of India.</p>`;
     case 'contact': return `
 <p>The quickest way to reach us is WhatsApp. We reply as soon as we can.</p>
-${contactLines(d)}`;
+${contactLines(d, s)}`;
   }
   return '';
 }
