@@ -69,10 +69,11 @@ export const prepaidOff = (s, method, amount) => (s.prepaidPct && (method === 'u
 export const STATUSES = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
 export async function shopSettings(env) {
-  const [cod, fee, free, upi, upiId, upiName, upiQr, codMax, beacon, prepaid, sale] = await Promise.all([
+  const [cod, fee, free, upi, upiId, upiName, upiQr, codMax, beacon, prepaid, sale, ig, fb, yt] = await Promise.all([
     getSetting(env, 'shop_cod'), getSetting(env, 'shop_delivery_fee'), getSetting(env, 'shop_free_above'),
     getSetting(env, 'shop_upi'), getSetting(env, 'shop_upi_id'), getSetting(env, 'shop_upi_name'), getSetting(env, 'shop_upi_qr'),
     getSetting(env, 'shop_cod_max'), getSetting(env, 'shop_cf_beacon'), getSetting(env, 'shop_prepaid_pct'), getSetting(env, 'shop_sale_text'),
+    getSetting(env, 'shop_instagram'), getSetting(env, 'shop_facebook'), getSetting(env, 'shop_youtube'),
   ]);
   return {
     online: !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),
@@ -87,8 +88,36 @@ export async function shopSettings(env) {
     beacon: /^[a-f0-9]{32}$/.test(beacon || '') ? beacon : '', // Cloudflare Web Analytics token (public, shown in the page)
     prepaidPct: Math.min(20, Math.max(0, Math.round(Number(prepaid) || 0))), // % off for UPI or online payment
     sale: sale || '', // offer line shown at the top of the shop, e.g. "Eid sale: 10% off with code EID10"
+    // social links set in the owner area; a blank one is hidden on the shop. Instagram keeps the old link until it is saved.
+    instagram: ig == null ? DEFAULT_IG : socialUrl('instagram', ig) || '',
+    facebook: socialUrl('facebook', fb) || '',
+    youtube: socialUrl('youtube', yt) || '',
   };
 }
+const DEFAULT_IG = 'https://www.instagram.com/umi_fashion_style';
+const SOCIAL = {
+  instagram: { hosts: ['instagram.com'], base: 'https://www.instagram.com/' },
+  facebook: { hosts: ['facebook.com', 'fb.com'], base: 'https://www.facebook.com/' },
+  youtube: { hosts: ['youtube.com'], base: 'https://www.youtube.com/@' },
+};
+// Turns "@name", "name" or a profile link into a clean https link on that site. '' for blank, null if it isn't one.
+export function socialUrl(kind, v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  const site = SOCIAL[kind];
+  if (/^(https?:\/\/|www\.|m\.)|\.com\//i.test(v)) {
+    let u; try { u = new URL(/^https?:\/\//i.test(v) ? v : 'https://' + v); } catch (e) { return null; }
+    const host = u.hostname.toLowerCase().replace(/^(www|m|web)\./, '');
+    if (!site.hosts.includes(host) || u.username || u.password || u.port) return null;
+    const path = u.pathname.replace(/\/+$/, '');
+    if (!/^(\/[A-Za-z0-9@._\-]+){1,3}$/.test(path)) return null;
+    if (kind === 'facebook' && path === '/profile.php') { const id = u.searchParams.get('id') || ''; return /^\d{5,20}$/.test(id) ? 'https://www.facebook.com/profile.php?id=' + id : null; }
+    return 'https://www.' + site.hosts[0] + path;
+  }
+  const name = v.replace(/^@/, '');
+  return /^[A-Za-z0-9._\-]{1,60}$/.test(name) ? site.base + name : null;
+}
+export function socialName(url) { if (/profile\.php/.test(url || '')) return 'Our page'; const m = /^https:\/\/www\.[a-z.]+\/(@?[^/?]+)/.exec(url || ''); return m ? '@' + m[1].replace(/^@/, '') : ''; }
 export function deliveryFor(s, subtotal) {
   if (!s.deliveryFee) return 0;
   if (s.freeAbove && subtotal >= s.freeAbove) return 0;

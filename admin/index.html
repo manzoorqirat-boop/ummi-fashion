@@ -151,6 +151,11 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
         <div class="grid2"><label class="l">Discount for UPI or online payment (%) <span class="hint">0 to 20. Fewer cash on delivery parcels come back.</span><input class="in" id="sPre" type="number" min="0" max="20" inputmode="numeric" placeholder="0"></label>
         <label class="l">Offer line at the top of the shop <span class="hint">e.g. Eid sale: 10% off with code EID10</span><input class="in" id="sSale" maxlength="90"></label></div>
         <label class="l">Cloudflare Web Analytics token <span class="hint">optional, counts visitors without cookies. Cloudflare &gt; Analytics &amp; Logs &gt; Web Analytics &gt; add ummifashion.com, then copy the token.</span><input class="in" id="sBeacon" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <h4 style="margin:6px 0 0">Social links on the shop</h4>
+        <p class="hint" style="margin:0">Paste your profile link or type @yourname. Leave a box empty to hide that link. Tap Save, then open the link on the shop to check it.</p>
+        <div class="grid3"><label class="l">Instagram<input class="in" id="sIg" maxlength="200" placeholder="@yourname" autocapitalize="none" autocomplete="off"></label>
+        <label class="l">Facebook<input class="in" id="sFb" maxlength="200" placeholder="facebook.com/yourpage" autocapitalize="none" autocomplete="off"></label>
+        <label class="l">YouTube<input class="in" id="sYt" maxlength="200" placeholder="@yourchannel" autocapitalize="none" autocomplete="off"></label></div>
         <div><button class="btn sm" id="sSave">Save</button></div>
       </div>
       <div class="card sec" style="margin-top:18px"><h3>Coupon codes</h3>
@@ -505,7 +510,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
   $('#sQrDel').onclick = function () { upiQr = ''; drawQr(); toast('QR removed. Tap Save to confirm.'); };
   function loadShop() {
     return api('GET', '/admin/shop-settings').then(function (s) {
-      $('#sCod').checked = !!s.cod; $('#sCodMax').value = s.codMax || ''; $('#sBeacon').value = s.beacon || ''; $('#sPre').value = s.prepaidPct || ''; $('#sSale').value = s.sale || ''; $('#sFee').value = s.deliveryFee || '';
+      $('#sCod').checked = !!s.cod; $('#sCodMax').value = s.codMax || ''; $('#sBeacon').value = s.beacon || ''; $('#sPre').value = s.prepaidPct || ''; $('#sSale').value = s.sale || ''; $('#sIg').value = s.instagram || ''; $('#sFb').value = s.facebook || ''; $('#sYt').value = s.youtube || ''; $('#sFee').value = s.deliveryFee || '';
       $('#alertState').textContent = s.alerts ? 'On: each new order is sent to your Telegram.' : 'Off. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Cloudflare to get a Telegram message for every new order (see README).';
       $('#aTest').hidden = !s.alerts; $('#sFree').value = s.freeAbove || '';
       $('#sUpi').checked = !!s.upi; $('#sUpiId').value = s.upiId || ''; $('#sUpiName').value = s.upiName || ''; upiQr = s.upiQr || ''; drawQr();
@@ -514,7 +519,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--purple)}
   }
   $('#sSave').onclick = function () {
     busy(true, 'Saving...');
-    api('PUT', '/admin/shop-settings', { cod: $('#sCod').checked, codMax: Number($('#sCodMax').value || 0), beacon: $('#sBeacon').value.trim(), prepaidPct: Number($('#sPre').value || 0), sale: $('#sSale').value.trim(), deliveryFee: Number($('#sFee').value || 0), freeAbove: Number($('#sFree').value || 0),
+    api('PUT', '/admin/shop-settings', { cod: $('#sCod').checked, codMax: Number($('#sCodMax').value || 0), beacon: $('#sBeacon').value.trim(), prepaidPct: Number($('#sPre').value || 0), sale: $('#sSale').value.trim(), instagram: $('#sIg').value.trim(), facebook: $('#sFb').value.trim(), youtube: $('#sYt').value.trim(), deliveryFee: Number($('#sFee').value || 0), freeAbove: Number($('#sFree').value || 0),
       upi: $('#sUpi').checked, upiId: $('#sUpiId').value.trim(), upiName: $('#sUpiName').value.trim(), upiQr: upiQr })
       .then(function () { toast('Saved. It is live on the shop.'); return loadShop(); })
       .catch(function (er) { toast(er.message); }).then(function () { busy(false); });

@@ -1,5 +1,5 @@
 import { json, fail, setSetting } from '../../_lib.js';
-import { shopSettings, alertsOn, UPI_ID_RE, UPI_QR_RE } from '../../_shop.js';
+import { shopSettings, alertsOn, socialUrl, UPI_ID_RE, UPI_QR_RE } from '../../_shop.js';
 
 // Owner: cash on delivery, direct UPI and the delivery charge. Online payment turns on when the Razorpay keys are set.
 const withAlerts = async (env) => ({ ...(await shopSettings(env)), alerts: alertsOn(env) });
@@ -22,6 +22,14 @@ export async function onRequestPut({ request, env }) {
   if (b.upi && !upiId) return fail('Enter your UPI ID to turn on UPI payment');
   if (upiName.length > 50) return fail('Name shown in UPI apps is too long (max 50 characters)');
   if (upiQr && !UPI_QR_RE.test(upiQr)) return fail('Please upload the QR photo again');
+  const NAMES = { instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube' }, social = {};
+  for (const k of Object.keys(NAMES)) {
+    if (!(k in b)) continue; // older owner pages leave the links as they are
+    const u = socialUrl(k, b[k]);
+    if (u === null) return fail(NAMES[k] + ' should be your profile link (for example https://www.' + k + '.com/yourname) or @yourname');
+    social[k] = u;
+  }
+  for (const k of Object.keys(social)) await setSetting(env, 'shop_' + k, social[k]);
   await setSetting(env, 'shop_cod', b.cod ? '1' : '0');
   await setSetting(env, 'shop_delivery_fee', String(fee));
   await setSetting(env, 'shop_free_above', String(free));
