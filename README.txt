@@ -12,6 +12,7 @@ FILES
   video/          product videos
   fonts/          fonts used by the site
   logo.svg, logo-gold.svg, mark.svg   the Ummi logo (light, dark background, app icon)
+  img/logo-header*.png                 the logo in the shop header (normal and sharp phone screens)
 
 PUT IT ONLINE / UPDATE IT
   Cloudflare dashboard > Workers & Pages > ummi-fashion > Deployments >
